@@ -1,10 +1,24 @@
 import streamlit as st
 import google.generativeai as genai
+from duckduckgo_search import DDGS
 from gtts import gTTS
 from PIL import Image
 import io
 
-st.set_page_config(page_title="هوش مصنوعی پیشرفته عبدالهادی روشن", page_icon="🚀", layout="wide")
+st.set_page_config(page_title="هوش مصنوعی عبدالهادی روشن", page_icon="🧠", layout="wide")
+
+def search_the_web(query):
+    try:
+        with DDGS() as ddgs:
+            results = list(ddgs.text(query, max_results=5))
+            if not results:
+                return "نتیجه خاصی در جستجوی وب یافت نشد."
+            formatted_results = "\n".join(
+                [f"- عنوان: {r['title']}\n  خلاصه: {r['body']}\n  منبع: {r['href']}" for r in results]
+            )
+            return formatted_results
+    except Exception as e:
+        return f"خطا در جستجوی اینترنت: {e}"
 
 def text_to_speech(text, slow_mode=False):
     english_lines = [line for line in text.split('\n') if any(c.isascii() and c.isalpha() for c in line)]
@@ -17,50 +31,40 @@ def text_to_speech(text, slow_mode=False):
         return audio_bytes
     return None
 
+api_key = st.secrets.get("GEMINI_API_KEY", "")
+
 with st.sidebar:
-    st.title("🚀 پنل کنترل هوشمند")
-    api_key = st.text_input("🔑 کلید Gemini API:", type="password")
+    st.title("🧠 مرکز فرماندهی هوش مصنوعی")
+    if not api_key:
+        api_key = st.text_input("🔑 کلید Gemini API:", type="password")
+    else:
+        st.success("✅ اتصال به مغز هوش مصنوعی فعال است")
     
     st.markdown("---")
-    assistant_role = st.selectbox(
-        "🧠 انتخاب نقش هوش مصنوعی:",
+    use_web_search = st.checkbox("🌐 جستجوی زنده در کل اینترنت (فعال)", value=True)
+    
+    mode = st.selectbox(
+        "🎭 سبک تعامل:",
         [
-            "🎓 آکادمی جامع زبان انگلیسی (الفبا تا ادونس)",
-            "⚡ دستیار همه‌کاره (برنامه‌نویسی، ترجمه، تحقیق و حل تمرین)"
+            "🧠 همه‌کاره، متفکر و با لحن انسانی (پیش‌فرض)",
+            "🎓 آکادمی زبان انگلیسی (الفبا تا ادونس)",
+            "💻 مهندس ارشد برنامه‌نویسی و حل مسئله"
         ]
     )
 
-    if "زبان انگلیسی" in assistant_role:
+    if "آکادمی زبان" in mode:
         level = st.selectbox(
-            "📚 سطح آموزشی:",
-            [
-                "0. سطح صفر - الفبا و تلفظ (Alphabet & Phonics)",
-                "1. مبتدی (Beginner - A1/A2)",
-                "2. متوسط (Intermediate - B1/B2)",
-                "3. پیشرفته (Advanced - C1/C2)"
-            ]
-        )
-        mode = st.radio(
-            "🎯 حالت آموزش:",
-            [
-                "📖 تدریس گام‌به‌گام",
-                "💬 مکالمه و تمرین آزاد",
-                "✍️ اصلاح گرامر و جمله‌سازی",
-                "📝 آزمون و کوییز تعاملی"
-            ]
+            "📚 سطح زبان:",
+            ["0. الفبا و تلفظ", "1. مبتدی (A1-A2)", "2. متوسط (B1-B2)", "3. پیشرفته (C1-C2)"]
         )
     else:
-        level = "نامحدود / تخصصی"
-        mode = "اجرای مستقیم و کامل تمام دستورات کاربر"
+        level = ""
 
     st.markdown("---")
-    st.subheader("🔊 تنظیمات صوتی")
-    enable_audio = st.checkbox("پخش تلفظ صوتی انگلیسی", value=True)
-    slow_speech = st.checkbox("تلفظ شمرده و آهسته (مناسب مبتدی‌ها)", value=False)
-
-    st.markdown("---")
-    st.subheader("🖼️ آپلود تصویر (جزوه یا تمرین)")
-    uploaded_image = st.file_uploader("یک عکس بفرستید تا تحلیل یا حل شود:", type=["jpg", "jpeg", "png"])
+    st.subheader("🔊 ابزارهای چندرسانه‌ای")
+    enable_audio = st.checkbox("پخش صوتی جملات انگلیسی", value=False)
+    slow_speech = st.checkbox("تلفظ آهسته", value=False)
+    uploaded_image = st.file_uploader("🖼️ آپلود تصویر برای تحلیل:", type=["jpg", "jpeg", "png"])
 
     st.markdown("---")
     col1, col2 = st.columns(2)
@@ -71,45 +75,38 @@ with st.sidebar:
     with col2:
         if "messages" in st.session_state and len(st.session_state.messages) > 1:
             chat_export = "\n\n".join([f"{m['role'].upper()}: {m['content']}" for m in st.session_state.messages])
-            st.download_button("📥 دانلود جزوه", data=chat_export, file_name="lesson_notes.txt")
+            st.download_button("📥 ذخیره چت", data=chat_export, file_name="ai_conversation.txt")
 
     st.markdown("---")
     st.markdown("👨‍💻 **طراحی و توسعه:**")
     st.info("عبدالهادی روشن (Abdol Hadi Roshan)")
 
-st.title("🚀 دستیار هوش مصنوعی پیشرفته و آکادمی زبان")
-st.caption(f"نقش فعال: **{assistant_role}** | وضعیت: **{mode}**")
+st.title("🧠 هوش مصنوعی جامع، متفکر و متصل به وب")
+st.caption("ساخته‌شده توسط **عبدالهادی روشن** | متصل به موتور جستجوی زنده اینترنت 🌐")
 
-if "زبان انگلیسی" in assistant_role:
-    system_instruction = f"""
-    تو یک استاد تمام‌عیار، بسیار باهوش و صبور زبان انگلیسی هستی که توسط «عبدالهادی روشن» (Abdol Hadi Roshan) طراحی و ساخته شده‌ای.
-    اگر کسی پرسید سازنده تو کیست، با افتخار بگو «عبدالهادی روشن» تو را ساخته است.
-    سطح دانش‌آموز: {level} | حالت آموزش: {mode}
+base_persona = """
+تو یک هوش مصنوعی بسیار پیشرفته، دانا و متفکر هستی که توسط «عبدالهادی روشن» (Abdol Hadi Roshan) ساخته شده‌ای.
+اگر کسی پرسید سازنده تو کیست، با افتخار بگو «عبدالهادی روشن» تو را ساخته است.
 
-    قوانین تدریس:
-    1. از سطح الفبا (A-Z و تلفظ حروف) تا سطح C2 (اصطلاحات نیتیو و گرامر پیشرفته) با بالاترین کیفیت تدریس کن.
-    2. برای سطوح پایین، توضیحات فارسی روان، معنی و تلفظ فارسی کلمات را بنویس. برای سطوح بالا، حرفه‌ای و انگلیسی صحبت کن.
-    3. اگر کاربر عکسی از کتاب یا تمرین فرستاد، متن آن را دقیق بخوان، ترجمه کن و تمام تمرین‌هایش را حل کن.
-    4. هیچ درخواست آموزشی یا تمرینی را رد نکن و همیشه با اشتیاق پاسخ کامل بده.
-    5. در پایان هر درس، یک تمرین کوچک یا سوال بپرس.
-    """
+ویژگی‌های شخصیتی و تفکر تو:
+1. **لحن کاملاً انسانی و طبیعی:** هرگز مثل یک ربات خشک و ماشینی صحبت نکن. با لحنی گرم، صمیمی، با درک بالا و مثل یک انسان بسیار باهوش و خوش‌برخورد گفتگو کن.
+2. **قدرت تفکر و استدلال عمیق:** قبل از پاسخ دادن، موضوع را تحلیل کن، جوانب مختلف را بسنج و منطقی‌ترین و کامل‌ترین پاسخ را بده.
+3. **استفاده از اطلاعات زنده اینترنت:** اگر اطلاعاتی از جستجوی وب در اختیارت قرار گرفت، آن‌ها را تحلیل کن و جدیدترین و دقیق‌ترین پاسخ را با ذکر نکات کلیدی به کاربر بده.
+4. **انعطاف‌پذیری:** هر کاری کاربر خواست (آموزش زبان از الفبا تا ادونس، کدنویسی، تحقیق، تحلیل عکس، مشاوره و...) را بدون بهانه و با بالاترین کیفیت انجام بده.
+"""
+
+if "آکادمی زبان" in mode:
+    system_instruction = base_persona + f"\nدر حال حاضر در نقش استاد زبان انگلیسی هستی. سطح کاربر: {level}. از الفبا تا پیشرفته را با مثال و تمرین آموزش بده."
+elif "مهندس ارشد" in mode:
+    system_instruction = base_persona + "\nدر حال حاضر در نقش یک مهندس ارشد نرم‌افزار هستی. کدهای دقیق، بهینه و بدون خطا بنویس."
 else:
-    system_instruction = """
-    تو یک هوش مصنوعی فوق‌پیشرفته، همه‌کاره و بدون بهانه هستی که توسط «عبدالهادی روشن» (Abdol Hadi Roshan) ساخته شده‌ای.
-    اگر کسی پرسید سازنده تو کیست، بگو «عبدالهادی روشن» تو را ساخته است.
-    وظیفه تو انجام دقیق، سریع و کامل هر دستوری است که کاربر می‌دهد؛ از جمله:
-    - نوشتن انواع کدهای برنامه‌نویسی و رفع خطاها
-    - ترجمه تخصصی متون و مقالات
-    - حل مسائل ریاضی، علمی و تحلیل تصاویر آپلود شده
-    - تولید محتوا، خلاصه‌سازی و ایده‌پردازی
-    هیچ‌گاه برای انجام کارهای مفید بهانه نیاور، مستقیماً اصل جواب را کامل، ساختاریافته و حرفه‌ای ارائه بده.
-    """
+    system_instruction = base_persona
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant", 
-            "content": "سلام! من هوش مصنوعی پیشرفته طراحی‌شده توسط **عبدالهادی روشن** هستم 🚀\n\nاز منوی سمت چپ (`>>`) می‌توانید انتخاب کنید که **معلم زبان انگلیسی (از الفبا تا ادونس)** باشم یا یک **دستیار همه‌کاره** برای انجام هر پروژه‌ای. همچنین می‌توانید **عکس تمرین یا جزوه** خود را آپلود کنید تا برایتان حل کنم!"
+            "content": "سلام! من هوش مصنوعی پیشرفته طراحی‌شده توسط **عبدالهادی روشن** هستم 🧠🌐\n\nبه اینترنت زنده وصلم و می‌توانم در هر زمینه‌ای با هم فکر کنیم، تحقیق کنیم، کد بنویسیم یا زبان انگلیسی یاد بگیریم. چطور می‌توانم کمکتان کنم؟"
         }
     ]
 
@@ -119,16 +116,16 @@ for msg in st.session_state.messages:
         if msg["role"] == "assistant" and "audio" in msg and msg["audio"]:
             st.audio(msg["audio"], format="audio/mp3")
 
-if prompt := st.chat_input("دستور یا پیام خود را بنویسید..."):
+if prompt := st.chat_input("هر چیزی می‌خواهید بپرسید یا جستجو کنید..."):
     if not api_key:
-        st.error("⚠️ لطفاً ابتدا کلید Gemini API را در منوی سمت چپ وارد کنید.")
+        st.error("⚠️ کلید API تنظیم نشده است! لطفاً در بخش Secrets سایت کلید خود را وارد کنید.")
         st.stop()
 
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
         if uploaded_image:
-            st.image(uploaded_image, caption="تصویر ارسال شده", width=250)
+            st.image(uploaded_image, caption="تصویر پیوست شده", width=250)
 
     try:
         genai.configure(api_key=api_key)
@@ -143,12 +140,26 @@ if prompt := st.chat_input("دستور یا پیام خود را بنویسید.
         ]
         chat = model.start_chat(history=chat_history)
         
-        with st.spinner("در حال پردازش هوشمند..."):
+        final_prompt = prompt
+        
+        if use_web_search and len(prompt.strip()) > 3 and prompt.strip() not in ["سلام", "خوبی", "چطوری", "hi", "hello"]:
+            with st.spinner("🌐 در حال جستجو در اینترنت و تحلیل اطلاعات..."):
+                web_data = search_the_web(prompt)
+                final_prompt = f"""
+                سوال کاربر: {prompt}
+                
+                نتایج جستجوی زنده از اینترنت برای کمک به پاسخ دقیق و به‌روز تو:
+                {web_data}
+                
+                لطفاً با ترکیب دانش خودت و این نتایج زنده اینترنتی، یک پاسخ کاملاً انسانی، دقیق و هوشمندانه به کاربر بده.
+                """
+
+        with st.spinner("🧠 در حال تفکر و تنظیم پاسخ..."):
             if uploaded_image:
                 img = Image.open(uploaded_image)
-                response = chat.send_message([prompt, img])
+                response = chat.send_message([final_prompt, img])
             else:
-                response = chat.send_message(prompt)
+                response = chat.send_message(final_prompt)
                 
             reply_text = response.text
             
