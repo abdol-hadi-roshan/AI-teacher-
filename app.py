@@ -226,4 +226,3 @@ if active_prompt:
             "content": reply_text,
             "audio": audio_data
         })
-
