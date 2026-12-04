@@ -35,10 +35,10 @@ api_key = st.secrets.get("GEMINI_API_KEY", "")
 
 with st.sidebar:
     st.title("🧠 مرکز فرماندهی هوش مصنوعی")
-    if not api_key:
-        api_key = st.text_input("🔑 کلید Gemini API:", type="password")
-    else:
+    if api_key:
         st.success("✅ اتصال به مغز هوش مصنوعی فعال است")
+    else:
+        st.error("⚠️ کلید در بخش Secrets تنظیم نشده است")
     
     st.markdown("---")
     use_web_search = st.checkbox("🌐 جستجوی زنده در کل اینترنت (فعال)", value=True)
@@ -118,7 +118,7 @@ for msg in st.session_state.messages:
 
 if prompt := st.chat_input("هر چیزی می‌خواهید بپرسید یا جستجو کنید..."):
     if not api_key:
-        st.error("⚠️ کلید API تنظیم نشده است! لطفاً در بخش Secrets سایت کلید خود را وارد کنید.")
+        st.error("⚠️ کلید API در بخش Secrets سایت تنظیم نشده است! لطفاً از منوی Manage app -> Settings -> Secrets کلید خود را وارد کنید.")
         st.stop()
 
     st.session_state.messages.append({"role": "user", "content": prompt})
