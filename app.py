@@ -3,11 +3,14 @@ import google.generativeai as genai
 from duckduckgo_search import DDGS
 import edge_tts
 import asyncio
+import requests
+import urllib.parse
+import random
 from PIL import Image
 import io
 import os
 
-st.set_page_config(page_title="مغز متفکر AHR | تماس ویدیویی و صوتی", page_icon="🧠", layout="wide")
+st.set_page_config(page_title="مغز متفکر AHR | پلتفرم جامع هوش مصنوعی", page_icon="🧠", layout="wide")
 
 st.markdown("""
 <style>
@@ -15,20 +18,20 @@ st.markdown("""
     background: linear-gradient(145deg, #0f172a, #1e293b);
     border: 2px solid #38bdf8;
     border-radius: 20px;
-    padding: 25px;
+    padding: 20px;
     text-align: center;
     box-shadow: 0 10px 25px rgba(56, 189, 248, 0.2);
     color: white;
     margin-bottom: 15px;
 }
 .avatar-circle {
-    font-size: 85px;
+    font-size: 80px;
     background: radial-gradient(circle, rgba(56,189,248,0.3) 0%, rgba(15,23,42,0) 70%);
     border-radius: 50%;
-    width: 140px;
-    height: 140px;
-    line-height: 140px;
-    margin: 0 auto 15px auto;
+    width: 130px;
+    height: 130px;
+    line-height: 130px;
+    margin: 0 auto 12px auto;
     border: 3px solid #38bdf8;
     animation: pulse 2s infinite;
 }
@@ -45,7 +48,7 @@ st.markdown("""
     font-size: 12px;
     font-weight: bold;
     display: inline-block;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -63,7 +66,12 @@ VOICE_OPTIONS = {
     "👩 صدای زنانه انگلیسی (Aria - آمریکایی)": "en-US-AriaNeural",
     "👨 صدای مردانه انگلیسی (Christopher - آمریکایی)": "en-US-ChristopherNeural",
     "👨 صدای مردانه عربی (حامد)": "ar-SA-HamedNeural",
-    "👩 صدای زنانه ترکی (Emel)": "tr-TR-EmelNeural"
+    "👩 صدای زنانه ترکی (Emel)": "tr-TR-EmelNeural",
+    "👩 صدای زنانه فرانسوی (Denise)": "fr-FR-DeniseNeural",
+    "👨 صدای مردانه آلمانی (Conrad)": "de-DE-ConradNeural",
+    "👩 صدای زنانه اسپانیایی (Elvira)": "es-ES-ElviraNeural",
+    "👩 صدای زنانه روسی (Svetlana)": "ru-RU-SvetlanaNeural",
+    "👩 صدای زنانه چینی (Xiaoxiao)": "zh-CN-XiaoxiaoNeural"
 }
 
 async def generate_neural_voice(text, voice_id):
@@ -86,10 +94,19 @@ def search_the_web(query):
     except Exception:
         return ""
 
+def generate_ai_image(prompt_en, width=1024, height=1024):
+    seed = random.randint(1, 999999)
+    encoded_prompt = urllib.parse.quote(prompt_en)
+    url = f"https://pollinations.ai{encoded_prompt}?width={width}&height={height}&seed={seed}&nologo=true"
+    response = requests.get(url, timeout=45)
+    if response.status_code == 200:
+        return response.content
+    return None
+
 default_api_key = st.secrets.get("GEMINI_API_KEY", "")
 
 with st.sidebar:
-    st.title("⚙️ تنظیمات سیستم AHR")
+    st.title("⚙️ پنل مدیریت AHR")
     custom_api_key = st.text_input("🔑 کلید API جایگزین (اختیاری):", type="password")
     api_key = custom_api_key if custom_api_key else default_api_key
     
@@ -101,7 +118,7 @@ with st.sidebar:
     st.markdown("---")
     if "messages" in st.session_state and len(st.session_state.messages) > 1:
         chat_export = "\n\n".join([f"{m['role'].upper()}: {m['content']}" for m in st.session_state.messages])
-        st.download_button("📥 دانلود آرشیو مکالمات", data=chat_export, file_name="AHR_Call_Archive.txt")
+        st.download_button("📥 دانلود آرشیو مکالمات", data=chat_export, file_name="AHR_Mind_Archive.txt")
 
     st.markdown("---")
     st.markdown("👨‍💻 **معمار و خالق سیستم:**")
@@ -110,70 +127,8 @@ with st.sidebar:
     st.info("AHR | عبدالهادی روشن (Abdol Hadi Roshan)")
     st.markdown("[🌐 پروفایل گیت‌هاب AHR](https://github.com)")
 
-st.title("🧠 مغز متفکر (AHR) — تماس ویدیویی و صوتی زنده")
-st.caption("طراحی و توسعه: **AHR (عبدالهادی روشن)** | گفتگو با هوش مصنوعی به صورت صوتی و تصویری 🌐")
-
-c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
-with c1:
-    selected_avatar_label = st.selectbox("🎭 ظاهر هوش مصنوعی (ویدیو کال):", list(AVATAR_OPTIONS.keys()))
-    avatar_info = AVATAR_OPTIONS[selected_avatar_label]
-with c2:
-    selected_voice_label = st.selectbox("🗣️ صدای هوش مصنوعی:", list(VOICE_OPTIONS.keys()))
-    selected_voice_id = VOICE_OPTIONS[selected_voice_label]
-with c3:
-    mode = st.selectbox(
-        "🎯 تخصص هوش مصنوعی:",
-        [
-            "📞 مکالمه طبیعی و انسانی (دوستانه)",
-            "🎓 آکادمی چندزبانه (۷ زبان زنده دنیا)",
-            "💻 مهندس ارشد نرم‌افزار و علوم داده"
-        ]
-    )
-with c4:
-    use_web_search = st.checkbox("🌐 اینترنت زنده", value=True)
-    auto_speak = st.checkbox("🔊 پخش صدا", value=True)
-
-if "آکادمی چندزبانه" in mode:
-    cl1, cl2 = st.columns(2)
-    with cl1:
-        target_lang = st.selectbox("زبان آموزش:", ["انگلیسی (English)", "ترکی (Turkish)", "روسی (Russian)", "چینی (Chinese)", "عربی (Arabic)", "اسپانیایی (Spanish)", "آلمانی (German)"])
-    with cl2:
-        level = st.selectbox("سطح:", ["0. الفبا و تلفظ", "1. مبتدی (A1-A2)", "2. متوسط (B1-B2)", "3. پیشرفته (C1-C2)"])
-else:
-    target_lang = ""
-    level = ""
-
-st.markdown("---")
-
-v_col1, v_col2 = st.columns(2)
-
-with v_col1:
-    st.markdown(f"""
-    <div class="video-call-card">
-        <div class="live-badge">● LIVE AI VIDEO</div>
-        <div class="avatar-circle">{avatar_info['icon']}</div>
-        <h3>{selected_avatar_label}</h3>
-        <p style="color: #94a3b8; font-size: 14px;">متصل به هسته مغز متفکر AHR | آماده گفتگو</p>
-    </div>
-    """, unsafe_allow_html=True)
-    voice_input = st.audio_input("🎙️ دکمه میکروفون را بزنید و مثل تماس تلفنی صحبت کنید:")
-
-with v_col2:
-    st.markdown("**📹 دوربین شما (برای تماس تصویری روشن کنید):**")
-    enable_video_call = st.toggle("روشن کردن دوربین من", value=False)
-    camera_frame = None
-    if enable_video_call:
-        camera_frame = st.camera_input("نمای زنده شما:")
-    else:
-        st.info("برای اینکه هوش مصنوعی چهره شما یا محیط اطرافتان را ببیند، دکمه «روشن کردن دوربین من» را بزنید.")
-
-action_col1, action_col2 = st.columns([4, 1])
-with action_col1:
-    send_call_btn = st.button("📞 ارسال صدا / تصویر در تماس زنده", type="primary", use_container_width=True)
-with action_col2:
-    if st.button("🔴 قطع و تماس جدید", use_container_width=True):
-        st.session_state.messages = []
-        st.rerun()
+st.title("🧠 مغز متفکر (AHR) — پلتفرم جامع هوش مصنوعی")
+st.caption("طراحی و توسعه: **AHR (عبدالهادی روشن)** | تماس ویدیویی، استودیو طراحی نامحدود، آکادمی تمام زبان‌های دنیا و جستجوی وب 🌐")
 
 creator_bio = """
 اطلاعات رسمی درباره سازنده (AHR - عبدالهادی روشن):
@@ -184,67 +139,96 @@ creator_bio = """
 - سوابق: کارآموز مهندسی نرم‌افزار در ASAN TECH کابل و خالق «مغز متفکر AHR» در گیت‌هاب (https://github.com).
 """
 
-base_persona = f"""
-تو «مغز متفکر AHR» هستی که در قالب ظاهری «{selected_avatar_label}» ({avatar_info['role_desc']}) با کاربر در حال تماس صوتی و تصویری زنده هستی. سازنده تو «AHR» (عبدالهادی روشن) است.
-{creator_bio}
+tab_call, tab_studio = st.tabs([
+    "📞 تماس ویدیویی، چت هوشمند و آکادمی زبان‌ها",
+    "🎨 استودیو ساخت نامحدود عکس، لوگو و پوستر تبلیغاتی"
+])
 
-قوانین تماس تلفنی و ویدیویی:
-1. **لحن کاملاً انسانی و محاوره‌ای:** جملات را کوتاه، گرم، صمیمی و دقیقاً شبیه مکالمه تلفنی دو انسان واقعی بیان کن تا هنگام تبدیل به صدا بسیار طبیعی شنیده شود.
-2. **واکنش به تماس تصویری:** اگر تصویر دوربین کاربر ارسال شد، به ظاهر کاربر، حالت چهره یا محیط اطرافش با ادب و صمیمیت واکنش نشان بده.
-3. **معرفی سازنده:** هر زمان درباره سازنده پرسیده شد، AHR (عبدالهادی روشن) را با افتخار معرفی کن.
-"""
-
-if "آکادمی چندزبانه" in mode:
-    system_instruction = base_persona + f"\nدر نقش معلم زبان هستی. زبان: {target_lang} | سطح: {level}. محاوره‌ای و گام‌به‌گام آموزش بده."
-elif "مهندس ارشد" in mode:
-    system_instruction = base_persona + "\nدر نقش مهندس ارشد نرم‌افزار هستی. دقیق و فنی پاسخ بده."
-else:
-    system_instruction = base_persona
-
-if "messages" not in st.session_state:
-    st.session_state.messages = [
-        {
-            "role": "assistant", 
-            "content": f"سلام! من {selected_avatar_label} از تیم مغز متفکر AHR هستم. الان روی خط تماس هستم؛ دکمه میکروفون رو بزن و باهام حرف بزن، یا دوربینت رو روشن کن تا تصویری گفتگو کنیم!"
-        }
-    ]
-
-st.markdown("### 💬 جریان مکالمه زنده")
-for msg in st.session_state.messages:
-    with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
-        if msg["role"] == "assistant" and "audio" in msg and msg["audio"]:
-            st.audio(msg["audio"], format="audio/mp3", autoplay=False)
-
-text_prompt = st.chat_input("یا پیام متنی خود را اینجا بنویسید...")
-
-active_prompt = text_prompt
-if send_call_btn and not active_prompt:
-    if voice_input is not None and camera_frame is not None:
-        active_prompt = "به صدای من گوش بده و به تصویر دوربین من نگاه کن و مثل یک تماس تصویری زنده جواب بده."
-    elif voice_input is not None:
-        active_prompt = "به صدای من گوش بده و مثل یک تماس تلفنی زنده جواب بده."
-    elif camera_frame is not None:
-        active_prompt = "به تصویر زنده دوربین من نگاه کن و واکنش نشان بده."
-
-if active_prompt:
-    if not api_key:
-        st.error("⚠️ کلید API تنظیم نشده است!")
-        st.stop()
-
-    st.session_state.messages.append({"role": "user", "content": active_prompt})
-    with st.chat_message("user"):
-        st.markdown(active_prompt)
-        if camera_frame:
-            st.image(camera_frame, width=220)
-        if voice_input:
-            st.audio(voice_input)
-
-    try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(
-            model_name="gemini-3.5-flash-lite",
-            system_instruction=system_instruction
+with tab_call:
+    c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
+    with c1:
+        selected_avatar_label = st.selectbox("🎭 ظاهر هوش مصنوعی:", list(AVATAR_OPTIONS.keys()))
+        avatar_info = AVATAR_OPTIONS[selected_avatar_label]
+    with c2:
+        selected_voice_label = st.selectbox("🗣️ صدای هوش مصنوعی:", list(VOICE_OPTIONS.keys()))
+        selected_voice_id = VOICE_OPTIONS[selected_voice_label]
+    with c3:
+        mode = st.selectbox(
+            "🎯 تخصص هوش مصنوعی:",
+            [
+                "📞 مکالمه طبیعی و دستیار همه‌کاره",
+                "🌍 آکادمی تمام زبان‌های دنیا (آموزش و مکالمه)",
+                "💻 مهندس ارشد نرم‌افزار، کدنویسی و علوم داده"
+            ]
         )
-        
-        chat_history = [
+    with c4:
+        use_web_search = st.checkbox("🌐 اینترنت زنده", value=True)
+        auto_speak = st.checkbox("🔊 پخش صدا", value=True)
+
+    if "آکادمی تمام زبان‌های دنیا" in mode:
+        cl1, cl2, cl3 = st.columns([2, 2, 2])
+        with cl1:
+            lang_choice = st.selectbox(
+                "🗣️ زبان را انتخاب کنید:",
+                [
+                    "انگلیسی (English)", "ترکی (Turkish)", "روسی (Russian)", 
+                    "چینی (Chinese)", "عربی (Arabic)", "اسپانیایی (Spanish)", 
+                    "آلمانی (German)", "فرانسوی (French)", "پشتو (Pashto)",
+                    "کره‌ای (Korean)", "ژاپنی (Japanese)", "سایر زبان‌های دنیا (تایپ کنید)"
+                ]
+            )
+        with cl2:
+            if "سایر زبان‌های دنیا" in lang_choice:
+                target_lang = st.text_input("نام زبان مورد نظر را بنویسید (مثلاً: ایتالیایی، هندی، اردو...):", value="ایتالیایی")
+            else:
+                target_lang = lang_choice
+        with cl3:
+            level = st.selectbox("📚 سطح آموزش:", ["0. الفبا و تلفظ", "1. مبتدی (A1-A2)", "2. متوسط (B1-B2)", "3. پیشرفته (C1-C2)"])
+    else:
+        target_lang = ""
+        level = ""
+
+    st.markdown("---")
+
+    v_col1, v_col2 = st.columns(2)
+
+    with v_col1:
+        st.markdown(f"""
+        <div class="video-call-card">
+            <div class="live-badge">● LIVE AI VIDEO CALL</div>
+            <div class="avatar-circle">{avatar_info['icon']}</div>
+            <h3>{selected_avatar_label}</h3>
+            <p style="color: #94a3b8; font-size: 13px;">متصل به هسته مغز متفکر AHR | پشتیبانی از تمام زبان‌ها</p>
+        </div>
+        """, unsafe_allow_html=True)
+        voice_input = st.audio_input("🎙️ دکمه میکروفون را بزنید و صحبت کنید:")
+
+    with v_col2:
+        st.markdown("**📹 دوربین زنده و آپلود تصویر (جزوه، کتاب، تمرین):**")
+        enable_video_call = st.toggle("روشن کردن دوربین زنده من", value=False)
+        camera_frame = None
+        if enable_video_call:
+            camera_frame = st.camera_input("نمای زنده شما:")
+        uploaded_image = st.file_uploader("🖼️ یا آپلود عکس از گالری:", type=["jpg", "jpeg", "png"])
+
+    action_col1, action_col2 = st.columns([4, 1])
+    with action_col1:
+        send_call_btn = st.button("📞 ارسال صدا / تصویر در تماس زنده", type="primary", use_container_width=True)
+    with action_col2:
+        if st.button("🔄 شروع مجدد", use_container_width=True):
+            st.session_state.messages = []
+            st.rerun()
+
+    base_persona = f"""
+    تو «مغز متفکر AHR» هستی که در قالب ظاهری «{selected_avatar_label}» ({avatar_info['role_desc']}) با کاربر در حال تماس صوتی و تصویری زنده هستی. سازنده تو «AHR» (عبدالهادی روشن) است.
+    {creator_bio}
+
+    قوانین کلیدی:
+    1. **پشتیبانی از تمام زبان‌های دنیا:** تو به تمام زبان‌های زنده دنیا (از جمله فارسی، دری، پشتو، انگلیسی، ترکی، روسی، چینی، عربی، اسپانیایی، آلمانی، فرانسوی، کره‌ای، ژاپنی و...) تسلط کامل داری و می‌توانی به هر زبانی که کاربر بخواهد صحبت کنی، ترجمه کنی یا آموزش دهی.
+    2. **لحن کاملاً انسانی و محاوره‌ای:** جملات را روان، گرم، صمیمی و شبیه مکالمه تلفنی واقعی بیان کن.
+    3. **واکنش به تصویر و دوربین:** اگر تصویر (از دوربین زنده یا آپلود گالری) ارسال شد، محتوای آن را با دقت تحلیل کن و به آن واکنش نشان بده.
+    4. **معرفی سازنده:** سازنده‌ات را با نام «AHR» یا «عبدالهادی روشن» بشناس و افتخارات او را با احترام بیان کن.
+    """
+
+    if "آکادمی تمام زبان‌های دنیا" in mode:
+        system_instruction = base_persona + f"\nدر نقش استاد حرفه‌ای زبان هستی. زبان انتخابی کاربر: {target_lang} | سطح: {level}. از الفبا و تلفظ تا مکالمات پیشرفته را با مثال، ترجمه و تمرین تعاملی آموزش بده."
