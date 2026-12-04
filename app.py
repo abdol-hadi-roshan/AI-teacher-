@@ -18,37 +18,37 @@ st.markdown("""
     background: linear-gradient(145deg, #0f172a, #1e293b);
     border: 2px solid #38bdf8;
     border-radius: 20px;
-    padding: 20px;
+    padding: 15px;
     text-align: center;
-    box-shadow: 0 10px 25px rgba(56, 189, 248, 0.2);
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
     color: white;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
 }
 .avatar-circle {
-    font-size: 80px;
+    font-size: 65px;
     background: radial-gradient(circle, rgba(56,189,248,0.3) 0%, rgba(15,23,42,0) 70%);
     border-radius: 50%;
-    width: 130px;
-    height: 130px;
-    line-height: 130px;
-    margin: 0 auto 12px auto;
-    border: 3px solid #38bdf8;
+    width: 100px;
+    height: 100px;
+    line-height: 100px;
+    margin: 0 auto 8px auto;
+    border: 2px solid #38bdf8;
     animation: pulse 2s infinite;
 }
 @keyframes pulse {
     0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
-    70% { box-shadow: 0 0 0 18px rgba(56, 189, 248, 0); }
+    70% { box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
     100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
 }
 .live-badge {
     background-color: #ef4444;
     color: white;
-    padding: 4px 12px;
-    border-radius: 12px;
-    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 11px;
     font-weight: bold;
     display: inline-block;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -61,10 +61,10 @@ AVATAR_OPTIONS = {
 }
 
 VOICE_OPTIONS = {
-    "👩 صدای زنانه فارسی (دلارا - گرم و طبیعی)": "fa-IR-DilaraNeural",
-    "👨 صدای مردانه فارسی (فرید - باوقار و طبیعی)": "fa-IR-FaridNeural",
-    "👩 صدای زنانه انگلیسی (Aria - آمریکایی)": "en-US-AriaNeural",
-    "👨 صدای مردانه انگلیسی (Christopher - آمریکایی)": "en-US-ChristopherNeural",
+    "👩 صدای زنانه فارسی (دلارا)": "fa-IR-DilaraNeural",
+    "👨 صدای مردانه فارسی (فرید)": "fa-IR-FaridNeural",
+    "👩 صدای زنانه انگلیسی (Aria)": "en-US-AriaNeural",
+    "👨 صدای مردانه انگلیسی (Christopher)": "en-US-ChristopherNeural",
     "👨 صدای مردانه عربی (حامد)": "ar-SA-HamedNeural",
     "👩 صدای زنانه ترکی (Emel)": "tr-TR-EmelNeural",
     "👩 صدای زنانه فرانسوی (Denise)": "fr-FR-DeniseNeural",
@@ -103,15 +103,12 @@ def generate_ai_image(prompt_en, width=1024, height=1024):
         return response.content
     return None
 
-default_api_key = st.secrets.get("GEMINI_API_KEY", "")
+api_key = st.secrets.get("GEMINI_API_KEY", "")
 
 with st.sidebar:
     st.title("⚙️ پنل مدیریت AHR")
-    custom_api_key = st.text_input("🔑 کلید API جایگزین (اختیاری):", type="password")
-    api_key = custom_api_key if custom_api_key else default_api_key
-    
     if api_key:
-        st.success("✅ هسته مغز متفکر AHR متصل است")
+        st.success("✅ هسته مغز متفکر AHR فعال است")
     else:
         st.error("⚠️ کلید API تنظیم نشده است")
 
@@ -127,8 +124,8 @@ with st.sidebar:
     st.info("AHR | عبدالهادی روشن (Abdol Hadi Roshan)")
     st.markdown("[🌐 پروفایل گیت‌هاب AHR](https://github.com)")
 
-st.title("🧠 مغز متفکر (AHR) — پلتفرم جامع هوش مصنوعی")
-st.caption("طراحی و توسعه: **AHR (عبدالهادی روشن)** | تماس ویدیویی، استودیو طراحی نامحدود، آکادمی تمام زبان‌های دنیا و جستجوی وب 🌐")
+st.title("🧠 مغز متفکر (AHR)")
+st.caption("طراحی و توسعه: **AHR (عبدالهادی روشن)** | دستیار هوشمند چندرسانه‌ای، تماس زنده و استودیو طراحی 🌐")
 
 creator_bio = """
 اطلاعات رسمی درباره سازنده (AHR - عبدالهادی روشن):
@@ -139,31 +136,29 @@ creator_bio = """
 - سوابق: کارآموز مهندسی نرم‌افزار در ASAN TECH کابل و خالق «مغز متفکر AHR» در گیت‌هاب (https://github.com).
 """
 
-tab_call, tab_studio = st.tabs([
-    "📞 تماس ویدیویی، چت هوشمند و آکادمی زبان‌ها",
-    "🎨 استودیو ساخت نامحدود عکس، لوگو و پوستر تبلیغاتی"
+tab_chat, tab_call, tab_studio = st.tabs([
+    "💬 چت هوشمند و آکادمی زبان",
+    "📞 تماس ویدیویی و صوتی زنده",
+    "🎨 استودیو ساخت عکس و لوگو"
 ])
 
-with tab_call:
-    c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
+with tab_chat:
+    c1, c2, c3 = st.columns([2, 2, 1])
     with c1:
-        selected_avatar_label = st.selectbox("🎭 ظاهر هوش مصنوعی:", list(AVATAR_OPTIONS.keys()))
-        avatar_info = AVATAR_OPTIONS[selected_avatar_label]
-    with c2:
-        selected_voice_label = st.selectbox("🗣️ صدای هوش مصنوعی:", list(VOICE_OPTIONS.keys()))
-        selected_voice_id = VOICE_OPTIONS[selected_voice_label]
-    with c3:
         mode = st.selectbox(
             "🎯 تخصص هوش مصنوعی:",
             [
-                "📞 مکالمه طبیعی و دستیار همه‌کاره",
+                "🧠 دستیار همه‌کاره و متفکر (پیش‌فرض)",
                 "🌍 آکادمی تمام زبان‌های دنیا (آموزش و مکالمه)",
                 "💻 مهندس ارشد نرم‌افزار، کدنویسی و علوم داده"
             ]
         )
-    with c4:
+    with c2:
+        selected_voice_label = st.selectbox("🗣️ صدای پاسخگو:", list(VOICE_OPTIONS.keys()))
+        selected_voice_id = VOICE_OPTIONS[selected_voice_label]
+    with c3:
         use_web_search = st.checkbox("🌐 اینترنت زنده", value=True)
-        auto_speak = st.checkbox("🔊 پخش صدا", value=True)
+        auto_speak = st.checkbox("🔊 پخش صدا", value=False)
 
     if "آکادمی تمام زبان‌های دنیا" in mode:
         cl1, cl2, cl3 = st.columns([2, 2, 2])
@@ -179,7 +174,7 @@ with tab_call:
             )
         with cl2:
             if "سایر زبان‌های دنیا" in lang_choice:
-                target_lang = st.text_input("نام زبان مورد نظر را بنویسید (مثلاً: ایتالیایی، هندی، اردو...):", value="ایتالیایی")
+                target_lang = st.text_input("نام زبان مورد نظر را بنویسید:", value="ایتالیایی")
             else:
                 target_lang = lang_choice
         with cl3:
@@ -188,47 +183,70 @@ with tab_call:
         target_lang = ""
         level = ""
 
-    st.markdown("---")
+    uploaded_image = st.file_uploader("🖼️ آپلود عکس یا جزوه برای بررسی در چت:", type=["jpg", "jpeg", "png"])
+
+with tab_call:
+    selected_avatar_label = st.selectbox("🎭 ظاهر هوش مصنوعی در تماس:", list(AVATAR_OPTIONS.keys()))
+    avatar_info = AVATAR_OPTIONS[selected_avatar_label]
 
     v_col1, v_col2 = st.columns(2)
-
     with v_col1:
         st.markdown(f"""
         <div class="video-call-card">
             <div class="live-badge">● LIVE AI VIDEO CALL</div>
             <div class="avatar-circle">{avatar_info['icon']}</div>
-            <h3>{selected_avatar_label}</h3>
-            <p style="color: #94a3b8; font-size: 13px;">متصل به هسته مغز متفکر AHR | پشتیبانی از تمام زبان‌ها</p>
+            <h4>{selected_avatar_label}</h4>
         </div>
         """, unsafe_allow_html=True)
         voice_input = st.audio_input("🎙️ دکمه میکروفون را بزنید و صحبت کنید:")
 
     with v_col2:
-        st.markdown("**📹 دوربین زنده و آپلود تصویر (جزوه، کتاب، تمرین):**")
-        enable_video_call = st.toggle("روشن کردن دوربین زنده من", value=False)
+        enable_video_call = st.toggle("📹 روشن کردن دوربین زنده من", value=False)
         camera_frame = None
         if enable_video_call:
             camera_frame = st.camera_input("نمای زنده شما:")
-        uploaded_image = st.file_uploader("🖼️ یا آپلود عکس از گالری:", type=["jpg", "jpeg", "png"])
 
-    action_col1, action_col2 = st.columns([4, 1])
-    with action_col1:
-        send_call_btn = st.button("📞 ارسال صدا / تصویر در تماس زنده", type="primary", use_container_width=True)
-    with action_col2:
-        if st.button("🔄 شروع مجدد", use_container_width=True):
+    btn_c1, btn_c2 = st.columns([3, 1])
+    with btn_c1:
+        send_call_btn = st.button("📞 ارسال صدا / تصویر در تماس", type="primary", use_container_width=True)
+    with btn_c2:
+        if st.button("🔄 پاک کردن چت", use_container_width=True):
             st.session_state.messages = []
             st.rerun()
 
-    base_persona = f"""
-    تو «مغز متفکر AHR» هستی که در قالب ظاهری «{selected_avatar_label}» ({avatar_info['role_desc']}) با کاربر در حال تماس صوتی و تصویری زنده هستی. سازنده تو «AHR» (عبدالهادی روشن) است.
-    {creator_bio}
+with tab_studio:
+    st.subheader("🎨 استودیو طراحی نامحدود عکس، لوگو و پوستر")
+    st_col1, st_col2 = st.columns([2, 1])
+    with st_col1:
+        design_type = st.selectbox(
+            "🖌️ نوع طراحی:",
+            [
+                "🏢 لوگوی حرفه‌ای و مدرن (Logo)",
+                "📢 پوستر تبلیغاتی و بنر (Poster)",
+                "🖼️ تصویر هنری و واقعی (Image)",
+                "📱 آیکون اپلیکیشن موبایل (App Icon)"
+            ]
+        )
+    with st_col2:
+        aspect_ratio = st.selectbox(
+            "📐 ابعاد:",
+            ["مربع (1024x1024)", "عمودی (768x1280)", "افقی (1280x720)"]
+        )
 
-    قوانین کلیدی:
-    1. **پشتیبانی از تمام زبان‌های دنیا:** تو به تمام زبان‌های زنده دنیا (از جمله فارسی، دری، پشتو، انگلیسی، ترکی، روسی، چینی، عربی، اسپانیایی، آلمانی، فرانسوی، کره‌ای، ژاپنی و...) تسلط کامل داری و می‌توانی به هر زبانی که کاربر بخواهد صحبت کنی، ترجمه کنی یا آموزش دهی.
-    2. **لحن کاملاً انسانی و محاوره‌ای:** جملات را روان، گرم، صمیمی و شبیه مکالمه تلفنی واقعی بیان کن.
-    3. **واکنش به تصویر و دوربین:** اگر تصویر (از دوربین زنده یا آپلود گالری) ارسال شد، محتوای آن را با دقت تحلیل کن و به آن واکنش نشان بده.
-    4. **معرفی سازنده:** سازنده‌ات را با نام «AHR» یا «عبدالهادی روشن» بشناس و افتخارات او را با احترام بیان کن.
-    """
+    img_description = st.text_area(
+        "✍️ توضیح دهید چه تصویری بسازم؟ (به فارسی یا انگلیسی):",
+        placeholder="مثال: یک لوگوی مدرن و لوکس با رنگ آبی و طلایی برای برند AHR..."
+    )
 
-    if "آکادمی تمام زبان‌های دنیا" in mode:
-        system_instruction = base_persona + f"\nدر نقش استاد حرفه‌ای زبان هستی. زبان انتخابی کاربر: {target_lang} | سطح: {level}. از الفبا و تلفظ تا مکالمات پیشرفته را با مثال، ترجمه و تمرین تعاملی آموزش بده."
+    if st.button("✨ ساخت تصویر / لوگو (نامحدود)", type="primary", use_container_width=True):
+        if not img_description.strip():
+            st.warning("⚠️ لطفاً ابتدا توضیحی بنویسید.")
+        elif not api_key:
+            st.error("⚠️ کلید API تنظیم نشده است!")
+        else:
+            w, h = (768, 1280) if "عمودی" in aspect_ratio else ((1280, 720) if "افقی" in aspect_ratio else (1024, 1024))
+            with st.spinner("🎨 در حال طراحی..."):
+                try:
+                    genai.configure(api_key=api_key)
+                    prompt_translator = genai.GenerativeModel("gemini-3.5-flash-lite")
+                    en_prompt_res = prompt_translator.generate_content(
