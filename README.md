@@ -1,63 +1,35 @@
 # 🧠 مغز متفکر (AHR) — Multimodal AI & Creative Studio
-### Developed by **AHR | Abdol Hadi Roshan (عبدالهادی روشن)**
+### Architected & Developed by **AHR | Abdol Hadi Roshan (عبدالهادی روشن)**
 
-An advanced, all-in-one Artificial Intelligence web and mobile platform built with **Python**, **Streamlit**, **Google Gemini API**, **Edge-TTS**, and **Pollinations AI**. **مغز متفکر (AHR)** brings together live audio/video call simulation, universal language tutoring, real-time web grounding, and unlimited graphic design into a single interactive interface.
+**مغز متفکر (AHR)** is a proprietary, next-generation Artificial Intelligence platform designed for seamless human-like interaction, live audio/video communication, universal language mastery, and unlimited creative generation. Built as a unified intelligent ecosystem, it brings advanced AI capabilities directly to users across web and mobile devices.
 
-🔗 **Live Web App:** [Launch مغز متفکر (AHR)](https://streamlit.app)
-
----
-
-## ✨ Key Features (قابلیت‌های کلیدی)
-
-* **📹 Interactive AI Video & Voice Call:** Split-screen live communication experience featuring animated AI avatars, real-time webcam capture, and natural microphone voice input.
-* **🗣️ Multi-Voice Neural Speech (TTS):** Choose from multiple lifelike male and female voices across Persian, English, Arabic, Turkish, French, German, Spanish, Russian, and Chinese with automatic playback.
-* **🎭 Customizable AI Personas & Avatars:** Switch between distinct AI appearances and specialized roles (General Assistant, Senior Software Engineer, or Polyglot Tutor).
-* **🎨 Unlimited AI Design Studio (AHR Studio):** Generate unlimited custom images, professional logos, app icons, and advertising posters from Persian or English descriptions with instant high-resolution download.
-* **🌍 Universal Polyglot Academy:** Step-by-step interactive language learning and conversation from Alphabet & Phonics (A0) to Advanced levels (C2) supporting all world languages.
-* **🌐 Real-Time Web Grounding:** Integrated with DuckDuckGo Search to retrieve and synthesize live, up-to-date information from across the web.
-* **👁️ Multimodal Vision & Gallery Upload:** Analyze live camera frames or uploaded images (notes, textbooks, documents) for instant problem-solving.
-* **📥 Session Export:** Download complete study notes and conversation archives as text files.
+🔗 **Launch Live Platform:** [Open مغز متفکر (AHR)](https://streamlit.app)
 
 ---
 
-## 🛠️ Tech Stack
+## ✨ Core Capabilities (قابلیت‌های کلیدی)
 
-* **Frontend & UI:** Streamlit (Custom CSS & Split-Screen Layout)
-* **AI Reasoning & Vision:** Google Generative AI (`gemini-3.5-flash-lite`)
-* **Neural Text-to-Speech:** Microsoft Edge TTS (`edge-tts`)
-* **Image Generation:** Pollinations AI (`requests`)
-* **Web Search:** DuckDuckGo Search (`duckduckgo-search`)
-* **Image Processing:** Pillow (`PIL`)
+* **📹 Interactive AI Video & Voice Call:** Real-time split-screen communication experience featuring animated AI avatars, live camera interaction, and natural microphone voice input.
+* **🗣️ Multi-Voice Neural Speech:** Lifelike male and female voices across Persian, English, Arabic, Turkish, French, German, Spanish, Russian, and Chinese with instant audio responses.
+* **🎭 Dynamic AI Personas & Avatars:** Switch between specialized AI characters and expert modes (General Assistant, Senior Software Engineer, or Polyglot Tutor).
+* **🎨 Unlimited AI Design Studio (AHR Studio):** Generate custom high-resolution images, brand logos, app icons, and advertising posters from Persian or English descriptions without limits.
+* **🌍 Universal Polyglot Academy:** Interactive step-by-step language learning and conversation from Alphabet & Phonics (A0) to Advanced levels (C2) supporting all world languages.
+* **🌐 Real-Time Web Intelligence:** Live internet search integration to retrieve, verify, and synthesize up-to-date global information.
+* **👁️ Multimodal Vision Analysis:** Instant analysis and problem-solving for live camera frames, documents, textbooks, and handwritten notes.
 
 ---
 
-## 🚀 Setup & Installation
+## 📱 Mobile Experience
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
-   cd AI-teacher-
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Configure API Key:**
-   Add your key to `.streamlit/secrets.toml` (or Streamlit Cloud Secrets):
-   ```toml
-   GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
-   ```
-
-4. **Run the application:**
-   ```bash
-   streamlit run app.py
-   ```
+Available as a standalone Android application (**مغز متفکر AHR**) as well as an instant-access web platform, allowing users to communicate with AI anytime without complex setup.
 
 ---
 
 ## 👨‍💻 About the Architect & Developer
 
-**AHR — Abdol Hadi Roshan (عبدالهادی روشن)** is a software engineer, AI/ML developer, and multilingual specialist based in Kabul, Afghanistan.
-* **GitHub:** [@abdol-hadi-roshan](https://github.com)
+**AHR — Abdol Hadi Roshan (عبدالهادی روشن)** is an AI/ML developer, software engineer, and multilingual specialist based in Kabul, Afghanistan.
+
+* **Academic Excellence:** Valedictorian (1st Rank) of Robat Miramor Boys High School (2023) with a 95.37% GPA and 100/100 scores in Mathematics, Physics, and English.
+* **International Certifications:** Holder of 15+ verified certificates from **Stanford Online**, **IBM**, **University of Michigan**, **HP LIFE**, and **Saylor Academy** in Artificial Intelligence, Deep Learning, Data Science, Python, and Algorithms.
+* **Multilingual Proficiency:** Fluent in Persian and English (B2-C1), conversational in Pashto, and familiar with Turkish, Russian, Chinese, Arabic, Spanish, and German.
+* **GitHub Profile:** [@abdol-hadi-roshan](https://github.com)
