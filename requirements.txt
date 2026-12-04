@@ -1,5 +1,5 @@
 streamlit
 google-generativeai
-gTTS
-Pillow
 duckduckgo-search
+edge-tts
+Pillow
