@@ -6,7 +6,7 @@ from PIL import Image
 import io
 import os
 
-st.set_page_config(page_title="هوش مصنوعی چندرسانه‌ای عبدالهادی روشن", page_icon="🧠", layout="wide")
+st.set_page_config(page_title="مغز متفکر AHR", page_icon="🧠", layout="wide")
 
 def search_the_web(query):
     try:
@@ -29,14 +29,18 @@ def text_to_speech(text, slow_mode=False):
         return audio_bytes
     return None
 
-api_key = st.secrets.get("GEMINI_API_KEY", "")
+default_api_key = st.secrets.get("GEMINI_API_KEY", "")
 
 with st.sidebar:
-    st.title("🧠 مرکز فرماندهی هوشمند")
+    st.title("🧠 پنل کنترل مغز متفکر AHR")
+    
+    custom_api_key = st.text_input("🔑 کلید API جایگزین (اختیاری):", type="password", help="در صورت تکمیل ظرفیت سرور، کلید شخصی خود را وارد کنید.")
+    api_key = custom_api_key if custom_api_key else default_api_key
+
     if api_key:
-        st.success("✅ سیستم متصل و آماده است")
+        st.success("✅ هسته پردازشی مغز متفکر AHR فعال است")
     else:
-        st.error("⚠️ کلید API در بخش Secrets تنظیم نشده است")
+        st.error("⚠️ کلید API تنظیم نشده است")
     
     st.markdown("---")
     use_web_search = st.checkbox("🌐 جستجوی زنده در وب", value=True)
@@ -83,34 +87,35 @@ with st.sidebar:
     with col2:
         if "messages" in st.session_state and len(st.session_state.messages) > 1:
             chat_export = "\n\n".join([f"{m['role'].upper()}: {m['content']}" for m in st.session_state.messages])
-            st.download_button("📥 ذخیره چت", data=chat_export, file_name="chat_archive.txt")
+            st.download_button("📥 ذخیره چت", data=chat_export, file_name="AHR_Mind_Archive.txt")
 
     st.markdown("---")
     st.markdown("👨‍💻 **طراحی و توسعه:**")
     if os.path.exists("profile.jpg"):
         st.image("profile.jpg", width=130)
-    st.info("عبدالهادی روشن (Abdol Hadi Roshan)")
-    st.markdown("[🌐 پروفایل گیت‌هاب سازنده](https://github.com)")
+    st.info("AHR | عبدالهادی روشن (Abdol Hadi Roshan)")
+    st.markdown("[🌐 پروفایل گیت‌هاب AHR](https://github.com)")
 
-st.title("🧠 پلتفرم هوش مصنوعی چندرسانه‌ای")
-st.caption("طراحی و توسعه توسط **عبدالهادی روشن** | مجهز به درک صوت، تصویر زنده و جستجوی وب 🌐")
+st.title("🧠 مغز متفکر AHR")
+st.caption("معمار و توسعه‌دهنده: **AHR (عبدالهادی روشن)** | پلتفرم هوش مصنوعی چندرسانه‌ای و متصل به وب 🌐")
 
 creator_bio = """
-اطلاعات دقیق درباره سازنده (عبدالهادی روشن - Abdol Hadi Roshan):
-- هویت: عبدالهادی روشن (فرزند عبدالحسین)، متولد ۱۶ حوت ۱۳۸۲ (۶ مارس ۲۰۰۴) در ولسوالی میرامور ولایت دایکندی، ساکن کابل؛ توسعه‌دهنده هوش مصنوعی، برنامه‌نویس و متخصص چندزبانه.
+اطلاعات رسمی درباره سازنده و معمار سیستم (AHR - عبدالهادی روشن):
+- نام مستعار و برند حرفه‌ای: AHR (مخفف Abdol Hadi Roshan).
+- نام کامل: عبدالهادی روشن (فرزند عبدالحسین)، متولد ۱۶ حوت ۱۳۸۲ (۶ مارس ۲۰۰۴) در ولسوالی میرامور ولایت دایکندی، ساکن کابل؛ پژوهشگر و توسعه‌دهنده هوش مصنوعی، مهندس نرم‌افزار و متخصص چندزبانه.
 - تحصیلات: فارغ‌التحصیل ممتاز (نفر اول / Valedictorian) لیسه پسرانه رباط میرامور در سال ۱۴۰۲ (۲۰۲۳) با معدل کل ۹۵.۳۷٪ و نمره کامل ۱۰۰ در ریاضیات، فزیک و زبان انگلیسی.
 - مدارک بین‌المللی: دارنده بیش از ۱۵ گواهینامه تخصصی از دانشگاه استنفورد (Stanford Online)، شرکت IBM، دانشگاه میشیگان، بنیاد HP LIFE و آکادمی Saylor در حوزه‌های هوش مصنوعی، یادگیری عمیق، علوم داده و مهندسی نرم‌افزار.
 - زبان‌ها: تسلط کامل به فارسی و انگلیسی (B2-C1)، تسلط کاربردی به پشتو و آشنایی با زبان‌های ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی.
-- سوابق و پروژه‌ها: کارآموز مهندسی نرم‌افزار در ASAN TECH کابل، بنیان‌گذار برنامه آموزشی در میرامور، و توسعه‌دهنده پروژه‌های هوش مصنوعی و یادگیری ماشین در گیت‌هاب.
-(نکته امنیتی: اطلاعات تماس شخصی و آدرس دقیق منزل را در چت عمومی فاش نکن).
+- سوابق و پروژه‌ها: کارآموز مهندسی نرم‌افزار در ASAN TECH کابل، بنیان‌گذار برنامه آموزشی در میرامور، و خالق اپلیکیشن «مغز متفکر AHR» و پروژه‌های یادگیری ماشین در گیت‌هاب (https://github.com).
+(نکته امنیتی: اطلاعات تماس شخصی و آدرس دقیق منزل سازنده را در چت عمومی فاش نکن).
 """
 
 base_persona = f"""
-تو یک دستیار هوش مصنوعی پیشرفته، چندرسانه‌ای و تحلیلی هستی که توسط «عبدالهادی روشن» (Abdol Hadi Roshan) طراحی و برنامه‌نویسی شده‌ای.
+تو «مغز متفکر AHR» هستی؛ یک دستیار هوش مصنوعی پیشرفته، چندرسانه‌ای و تحلیلی که توسط «AHR» (عبدالهادی روشن) طراحی و برنامه‌نویسی شده‌ای.
 {creator_bio}
 
 قوانین رفتاری:
-1. اگر کاربر درباره سازنده پرسید، با دقت و احترام افتخارات علمی، مدارک بین‌المللی و پروژه‌های عبدالهادی روشن را معرفی کن.
+1. نام خودت را «مغز متفکر AHR» معرفی کن و سازنده‌ات را با نام مستعار «AHR» یا «عبدالهادی روشن» بشناس. اگر کاربر درباره AHR یا سازنده پرسید، با دقت و احترام افتخارات علمی، مدارک بین‌المللی و پروژه‌های او را معرفی کن.
 2. با لحنی طبیعی، صمیمی، منطقی و علمی گفتگو کن.
 3. اگر فایل صوتی یا تصویر (از دوربین یا آپلود) ارسال شد، محتوای آن را با دقت تحلیل و بررسی کن.
 4. اگر اطلاعاتی از جستجوی وب در اختیارت قرار گرفت، فقط بخش‌های مرتبط را در پاسخ به کار ببر و هرگز به فرآیند جستجو اشاره نکن.
@@ -127,7 +132,7 @@ if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant", 
-            "content": "سلام! من دستیار هوش مصنوعی چندرسانه‌ای طراحی‌شده توسط **عبدالهادی روشن** هستم 🧠🎙️👁️\n\nمی‌توانید برای من پیام متنی بنویسید، از منوی سمت چپ (`>>`) **پیام صوتی ضبط کنید** یا **با دوربین عکس بگیرید** تا تحلیل کنم. چطور می‌توانم کمکتان کنم؟"
+            "content": "سلام! من **مغز متفکر AHR** هستم؛ دستیار هوش مصنوعی طراحی‌شده توسط **AHR (عبدالهادی روشن)** 🧠🎙️👁️\n\nمی‌توانید برای من پیام متنی بنویسید، از منوی سمت چپ (`>>`) **پیام صوتی ضبط کنید** یا **با دوربین عکس بگیرید** تا تحلیل کنم. چطور می‌توانم کمکتان کنم؟"
         }
     ]
 
@@ -146,7 +151,7 @@ if not active_prompt and voice_prompt is not None:
 
 if active_prompt:
     if not api_key:
-        st.error("⚠️ کلید API در بخش Secrets سایت تنظیم نشده است!")
+        st.error("⚠️ کلید API تنظیم نشده است! لطفاً کلید را در بخش Secrets یا منوی سمت چپ وارد کنید.")
         st.stop()
 
     active_image = camera_photo if camera_photo is not None else uploaded_image
@@ -200,7 +205,7 @@ if active_prompt:
                 "data": audio_bytes
             })
 
-        with st.spinner("🧠 در حال پردازش چندرسانه‌ای..."):
+        with st.spinner("🧠 مغز متفکر AHR در حال پردازش..."):
             response = chat.send_message(content_parts)
             reply_text = response.text
             
@@ -222,5 +227,3 @@ if active_prompt:
             "audio": audio_data
         })
 
-    except Exception as e:
-        st.error(f"خطا در پردازش: {e}")
