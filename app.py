@@ -224,5 +224,4 @@ if active_prompt:
         st.session_state.messages.append({
             "role": "assistant", 
             "content": reply_text,
-            "audio": audio_data
-        })
+            "audio": audio_data})
