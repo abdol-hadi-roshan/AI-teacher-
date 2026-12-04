@@ -1,29 +1,33 @@
-# 🧠 Multimodal AI Assistant & Polyglot Academy
-### Developed by **Abdol Hadi Roshan (عبدالهادی روشن)**
+# 🧠 مغز متفکر (AHR) — Multimodal AI & Creative Studio
+### Developed by **AHR | Abdol Hadi Roshan (عبدالهادی روشن)**
 
-An interactive, multimodal Artificial Intelligence web application built with **Python**, **Streamlit**, and **Google Gemini API**. This platform combines real-time web search, audio/visual understanding, and structured multilingual education into a single modular system.
+An advanced, all-in-one Artificial Intelligence web and mobile platform built with **Python**, **Streamlit**, **Google Gemini API**, **Edge-TTS**, and **Pollinations AI**. **مغز متفکر (AHR)** brings together live audio/video call simulation, universal language tutoring, real-time web grounding, and unlimited graphic design into a single interactive interface.
 
-🔗 **Live Web App:** [Launch AI Assistant](https://streamlit.app)
+🔗 **Live Web App:** [Launch مغز متفکر (AHR)](https://streamlit.app)
 
 ---
 
-## ✨ Key Features
+## ✨ Key Features (قابلیت‌های کلیدی)
 
-* **🎙️ Voice Interaction (Audio Input):** Record voice messages directly via microphone for natural speech-to-AI processing.
-* **👁️ Live Computer Vision:** Capture real-time photos using your device's camera or upload images (notes, exercises, documents) for instant analysis and problem-solving.
-* **🌐 Real-Time Web Grounding:** Integrated with DuckDuckGo Search to retrieve and synthesize up-to-date information from across the web.
-* **🌍 Polyglot Language Academy:** Structured step-by-step tutoring from Alphabet & Phonics (A0) to Advanced levels (C2) across multiple languages (English, Turkish, Russian, Chinese, Arabic, Spanish, and German).
-* **🔊 Text-to-Speech (TTS):** Generates clear English audio pronunciations with adjustable playback speed.
-* **📥 Session Export:** Download complete study notes and chat histories as text files.
+* **📹 Interactive AI Video & Voice Call:** Split-screen live communication experience featuring animated AI avatars, real-time webcam capture, and natural microphone voice input.
+* **🗣️ Multi-Voice Neural Speech (TTS):** Choose from multiple lifelike male and female voices across Persian, English, Arabic, Turkish, French, German, Spanish, Russian, and Chinese with automatic playback.
+* **🎭 Customizable AI Personas & Avatars:** Switch between distinct AI appearances and specialized roles (General Assistant, Senior Software Engineer, or Polyglot Tutor).
+* **🎨 Unlimited AI Design Studio (AHR Studio):** Generate unlimited custom images, professional logos, app icons, and advertising posters from Persian or English descriptions with instant high-resolution download.
+* **🌍 Universal Polyglot Academy:** Step-by-step interactive language learning and conversation from Alphabet & Phonics (A0) to Advanced levels (C2) supporting all world languages.
+* **🌐 Real-Time Web Grounding:** Integrated with DuckDuckGo Search to retrieve and synthesize live, up-to-date information from across the web.
+* **👁️ Multimodal Vision & Gallery Upload:** Analyze live camera frames or uploaded images (notes, textbooks, documents) for instant problem-solving.
+* **📥 Session Export:** Download complete study notes and conversation archives as text files.
 
 ---
 
 ## 🛠️ Tech Stack
 
-* **Frontend & UI:** Streamlit
-* **AI Engine:** Google Generative AI (`gemini-3.5-flash-lite`)
+* **Frontend & UI:** Streamlit (Custom CSS & Split-Screen Layout)
+* **AI Reasoning & Vision:** Google Generative AI (`gemini-3.5-flash-lite`)
+* **Neural Text-to-Speech:** Microsoft Edge TTS (`edge-tts`)
+* **Image Generation:** Pollinations AI (`requests`)
 * **Web Search:** DuckDuckGo Search (`duckduckgo-search`)
-* **Audio & Vision Processing:** `gTTS`, `Pillow`
+* **Image Processing:** Pillow (`PIL`)
 
 ---
 
@@ -41,7 +45,7 @@ An interactive, multimodal Artificial Intelligence web application built with **
    ```
 
 3. **Configure API Key:**
-   Create a `.streamlit/secrets.toml` file (or add to Streamlit Cloud Secrets):
+   Add your key to `.streamlit/secrets.toml` (or Streamlit Cloud Secrets):
    ```toml
    GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
    ```
@@ -53,7 +57,7 @@ An interactive, multimodal Artificial Intelligence web application built with **
 
 ---
 
-## 👨‍💻 About the Developer
+## 👨‍💻 About the Architect & Developer
 
-**Abdol Hadi Roshan** is a software developer, AI/ML researcher, and multilingual specialist based in Kabul, Afghanistan. 
+**AHR — Abdol Hadi Roshan (عبدالهادی روشن)** is a software engineer, AI/ML developer, and multilingual specialist based in Kabul, Afghanistan.
 * **GitHub:** [@abdol-hadi-roshan](https://github.com)
