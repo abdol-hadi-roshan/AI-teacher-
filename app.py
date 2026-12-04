@@ -240,3 +240,72 @@ with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، ف�
                         img_bytes = generate_ai_image(tr.text.strip(), width=w, height=h)
                         if img_bytes:
                             st.session_state.gallery.append({"prompt": d_prompt, "bytes": img_bytes})
+                            st.session_state.messages.append({"role": "assistant", "content": f"🎨 طراحی شما آماده شد: **{d_prompt}**", "image": img_bytes})
+                            st.rerun()
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+text_prompt = st.chat_input("از مغز متفکر AHR بپرسید...")
+
+active_prompt = text_prompt
+if 'send_voice_btn' in locals() and send_voice_btn and not active_prompt and voice_input is not None:
+    active_prompt = "به صدای من گوش بده و مثل تماس تلفنی زنده پاسخ بده."
+
+if active_prompt:
+    if not api_key:
+        st.error("⚠️ کلید API تنظیم نشده است!")
+        st.stop()
+
+    active_image = camera_photo if ('camera_photo' in locals() and camera_photo is not None) else ('uploaded_image' in locals() and uploaded_image)
+
+    st.session_state.messages.append({"role": "user", "content": active_prompt, "image": active_image})
+    with st.chat_message("user"):
+        st.markdown(active_prompt)
+        if active_image:
+            st.image(active_image, width=220)
+
+    creator_bio = "سازنده تو AHR (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی، ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی است."
+    base_persona = f"تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن) ساخته شده‌ای. {creator_bio} به تمام زبان‌های دنیا مسلط هستی، با لحنی انسانی و صمیمی پاسخ می‌دهی و تصویر و صوت را با دقت تحلیل می‌کنی."
+
+    if "آکادمی تمام زبان‌های دنیا" in mode:
+        sys_inst = base_persona + f" در نقش استاد زبان {target_lang} در سطح {level} از الفبا تا پیشرفته آموزش بده."
+    elif "Canvas" in mode:
+        sys_inst = base_persona + " در حالت Canvas هستی؛ کدهای کامل، ساختاریافته و مقالات حرفه‌ای بنویس."
+    else:
+        sys_inst = base_persona
+
+    try:
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel(model_name="gemini-3.5-flash-lite", system_instruction=sys_inst)
+        chat_history = [{"role": "user" if m["role"] == "user" else "model", "parts": [m["content"]]} for m in st.session_state.messages[:-1]]
+        chat = model.start_chat(history=chat_history)
+
+        final_prompt = active_prompt
+        if use_web_search and not active_image and ('voice_input' not in locals() or voice_input is None) and len(active_prompt.strip()) > 3:
+            q_res = model.generate_content(f"اگر این سوال نیاز به جستجوی وب دارد فقط عبارت جستجو (حداکثر ۵ کلمه) بنویس، وگرنه بنویس NO_SEARCH: {active_prompt}")
+            sq = q_res.text.strip()
+            if "NO_SEARCH" not in sq and len(sq) > 2:
+                wd = search_the_web(sq)
+                if wd:
+                    final_prompt = f"سوال: {active_prompt}\nاطلاعات وب: {wd}\nپاسخ را طبیعی بنویس."
+
+        parts = [final_prompt]
+        if active_image:
+            parts.append(Image.open(active_image))
+        if 'voice_input' in locals() and voice_input is not None:
+            parts.append({"mime_type": "audio/wav", "data": voice_input.read()})
+
+        with st.spinner("✦ در حال پردازش..."):
+            res = chat.send_message(parts)
+            reply_text = res.text
+            audio_out = None
+            if auto_speak or ('voice_input' in locals() and voice_input is not None):
+                try:
+                    audio_out = asyncio.run(generate_neural_voice(reply_text, selected_voice_id))
+                except Exception:
+                    audio_out = None
+
+        st.session_state.messages.append({"role": "assistant", "content": reply_text, "audio": audio_out})
+        st.rerun()
+    except Exception as e:
+        st.error(f"Error: {e}")
