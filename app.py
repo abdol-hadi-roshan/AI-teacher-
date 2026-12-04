@@ -225,5 +225,5 @@ if active_prompt:
             "role": "assistant", 
             "content": reply_text,
             "audio": audio_data})
-         except Exception as e:
+        except Exception as e:
              st.error(f"Error: {e}")
