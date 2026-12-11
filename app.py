@@ -20,18 +20,17 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# --- PWA Manifest & Service Worker تزریق‌شده برای تبدیل شدن به اپلیکیشن قابل نصب ---
 manifest_data = {
     "name": "Gemini AHR",
     "short_name": "Gemini AHR",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#131314",
-    "theme_color": "#131314",
+    "background_color": "#0e0e10",
+    "theme_color": "#0e0e10",
     "orientation": "portrait-primary",
     "icons": [
         {
-            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23131314'/><text y='.9em' font-size='70' x='14'>✦</text></svg>",
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230e0e10'/><text y='.9em' font-size='70' x='14'>✦</text></svg>",
             "sizes": "192x192",
             "type": "image/svg+xml"
         }
@@ -39,116 +38,94 @@ manifest_data = {
 }
 manifest_b64 = base64.b64encode(json.dumps(manifest_data).encode()).decode()
 
-st.markdown(f"""
-<head>
+st.markdown(
+    f"""
     <link rel="manifest" href="data:application/manifest+json;base64,{manifest_b64}">
-    <meta name="theme-color" content="#131314">
+    <meta name="theme-color" content="#0e0e10">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gemini AHR">
-</head>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap');
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap');
 
-* {{
-    font-family: 'Vazirmatn', sans-serif !important;
-}}
+    * {{
+        font-family: 'Vazirmatn', sans-serif !important;
+    }}
 
-.stApp {{
-    background-color: #131314;
-    color: #e3e3e3;
-    direction: rtl;
-}}
+    .stApp {{
+        background-color: #0e0e10;
+        color: #e3e3e3;
+        direction: rtl;
+    }}
 
-section[data-testid="stSidebar"] {{
-    background-color: #1e1f20 !important;
-    border-left: 1px solid #2c2e30;
-}}
+    section[data-testid="stSidebar"] {{
+        background-color: #171719 !important;
+        border-left: 1px solid #262629;
+    }}
 
-/* هدر بالای برنامه شبیه Gemini */
-.gemini-top-bar {{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 4px 14px 4px;
-}}
-.gemini-brand {{
-    font-size: 20px;
-    font-weight: 600;
-    color: #e3e3e3;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}}
-.gemini-star {{
-    background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-size: 22px;
-}}
+    .gemini-header-row {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 2px 12px 2px;
+    }}
 
-/* صفحه خوش‌آمدگویی Gemini */
-.gemini-hero {{
-    padding: 36px 8px 20px 8px;
-    text-align: right;
-}}
-.gemini-title {{
-    font-size: 40px;
-    font-weight: 700;
-    background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1.35;
-}}
-.gemini-subtitle {{
-    font-size: 26px;
-    color: #5f6368;
-    font-weight: 400;
-    margin-top: 2px;
-}}
+    .gemini-title-grad {{
+        font-size: 36px;
+        font-weight: 700;
+        background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.35;
+        margin-top: 24px;
+    }}
 
-/* کارت‌های پیشنهادی */
-div.stButton > button {{
-    background-color: #1e1f20;
-    color: #e3e3e3;
-    border: 1px solid #2c2e30;
-    border-radius: 18px;
-    padding: 14px 16px;
-    text-align: right;
-    font-size: 14px;
-    transition: all 0.18s ease;
-}}
-div.stButton > button:hover {{
-    background-color: #282a2c;
-    border-color: #8ab4f8;
-    color: #ffffff;
-}}
+    .gemini-sub {{
+        font-size: 22px;
+        color: #6b6f76;
+        margin-bottom: 18px;
+    }}
 
-/* حباب‌های پیام */
-[data-testid="stChatMessage"] {{
-    background-color: transparent;
-    border-radius: 20px;
-    padding: 10px 14px;
-}}
-[data-testid="stChatMessage"][data-testid*="user"] {{
-    background-color: #282a2c;
-}}
+    div.stButton > button {{
+        background-color: #1a1b1e;
+        color: #e3e3e3;
+        border: 1px solid #2c2d32;
+        border-radius: 18px;
+        padding: 12px 16px;
+        text-align: right;
+        font-size: 14px;
+    }}
+    div.stButton > button:hover {{
+        background-color: #25262b;
+        border-color: #8ab4f8;
+    }}
 
-[data-testid="stChatInput"] {{
-    background-color: #1e1f20 !important;
-    border-radius: 28px !important;
-    border: 1px solid #3c4043 !important;
-}}
+    [data-testid="stChatMessage"] {{
+        background-color: transparent;
+        padding: 8px 12px;
+    }}
+    [data-testid="stChatMessage"][data-testid*="user"] {{
+        background-color: #1e1f23;
+        border-radius: 18px;
+    }}
 
-header[data-testid="stHeader"] {{
-    background-color: rgba(19, 19, 20, 0.85);
-}}
-</style>
-""", unsafe_allow_html=True)
+    [data-testid="stChatInput"] {{
+        background-color: #1a1b1e !important;
+        border-radius: 28px !important;
+        border: 1px solid #303136 !important;
+    }}
+
+    header[data-testid="stHeader"] {{
+        background-color: rgba(14, 14, 16, 0.85);
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
 VOICE_OPTIONS = {
-    "👩 فارسی - دلارا (طبیعی)": "fa-IR-DilaraNeural",
-    "👨 فارسی - فرید (مردانه)": "fa-IR-FaridNeural",
+    "👩 فارسی - دلارا": "fa-IR-DilaraNeural",
+    "👨 فارسی - فرید": "fa-IR-FaridNeural",
     "👩 انگلیسی - Aria": "en-US-AriaNeural",
     "👨 انگلیسی - Christopher": "en-US-ChristopherNeural",
     "👨 عربی - حامد": "ar-SA-HamedNeural",
@@ -159,6 +136,8 @@ VOICE_OPTIONS = {
     "👩 روسی - Svetlana": "ru-RU-SvetlanaNeural",
     "👩 چینی - Xiaoxiao": "zh-CN-XiaoxiaoNeural"
 }
+
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 async def generate_neural_voice(text, voice_id):
     clean_text = text.replace("*", "").replace("#", "").replace("`", "").replace("✦", "")[:800]
@@ -189,6 +168,16 @@ def generate_ai_image(prompt_en, width=1024, height=1024):
         return response.content
     return None
 
+def get_gemini_model(system_instruction=None):
+    candidates = [MODEL_NAME, "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    last_err = None
+    for m_name in candidates:
+        try:
+            return genai.GenerativeModel(model_name=m_name, system_instruction=system_instruction)
+        except Exception as e:
+            last_err = e
+    raise last_err
+
 api_key = st.secrets.get("GEMINI_API_KEY", "")
 
 if "messages" not in st.session_state:
@@ -198,9 +187,8 @@ if "gallery" not in st.session_state:
 if "pending_prompt" not in st.session_state:
     st.session_state.pending_prompt = None
 
-# سایدبار
 with st.sidebar:
-    st.markdown("### ✦ Gemini AHR")
+    st.markdown("### ✦ Gemini Auto AHR")
     if st.button("➕ گفتگوی جدید", use_container_width=True):
         st.session_state.messages = []
         st.session_state.pending_prompt = None
@@ -209,16 +197,15 @@ with st.sidebar:
     st.markdown("---")
     nav_section = st.radio(
         "بخش‌ها:",
-        ["💬 گفتگو", "🖼️ گالری تصاویر", "📲 نصب اپلیکیشن (PWA / APK)"],
+        ["💬 گفتگو", "🖼️ گالری تصاویر", "📲 نصب اپلیکیشن"],
         label_visibility="collapsed"
     )
 
     st.markdown("---")
-    st.caption("تنظیمات صوت و هوش")
-    selected_voice_label = st.selectbox("🗣️ صدای پاسخگو:", list(VOICE_OPTIONS.keys()))
+    selected_voice_label = st.selectbox("🔊 صدای پاسخگو:", list(VOICE_OPTIONS.keys()))
     selected_voice_id = VOICE_OPTIONS[selected_voice_label]
-    auto_speak = st.checkbox("🔊 پخش خودکار صدا", value=True)
-    use_web_search = st.checkbox("🌐 جستجوی زنده اینترنت", value=True)
+    auto_speak = st.checkbox("پخش خودکار صدا", value=True)
+    use_web_search = st.checkbox("جستجوی زنده وب", value=True)
 
     if len(st.session_state.messages) > 0:
         chat_export = "\n\n".join([f"{m['role'].upper()}: {m['content']}" for m in st.session_state.messages])
@@ -226,48 +213,36 @@ with st.sidebar:
 
     st.markdown("---")
     if os.path.exists("profile.jpg"):
-        st.image("profile.jpg", width=72)
-    st.caption("معمار: **عبدالهادی روشن (AHR)**")
+        st.image("profile.jpg", width=70)
+    st.caption("توسعه‌دهنده: **عبدالهادی روشن (AHR)**")
 
-# نوار بالایی Gemini
-st.markdown("""
-<div class="gemini-top-bar">
-    <div class="gemini-brand"><span class="gemini-star">✦</span> Gemini AHR</div>
-</div>
-""", unsafe_allow_html=True)
-
-# صفحه گالری
 if nav_section == "🖼️ گالری تصاویر":
     st.subheader("🖼️ تصاویر ساخته‌شده")
     if not st.session_state.gallery:
-        st.info("هنوز تصویری ساخته نشده است. از بخش ابزارها (+) در صفحه گفتگو تصویر بسازید.")
+        st.info("هنوز تصویری ساخته نشده است.")
     else:
         for idx, item in enumerate(reversed(st.session_state.gallery)):
             st.image(item["bytes"], caption=item["prompt"], use_container_width=True)
             st.download_button("📥 دانلود", data=item["bytes"], file_name=f"Gemini_AHR_{idx+1}.png", mime="image/png", key=f"gal_{idx}")
     st.stop()
 
-# صفحه راهنمای تبدیل به اپلیکیشن موبایل / ویندوز
-if nav_section == "📲 نصب اپلیکیشن (PWA / APK)":
-    st.subheader("📲 تبدیل به اپلیکیشن مستقل")
+if nav_section == "📲 نصب اپلیکیشن":
+    st.subheader("📲 نصب به عنوان اپلیکیشن")
     st.markdown("""
-    این برنامه به صورت **PWA (Progressive Web App)** طراحی شده تا روی گوشی و کامپیوتر مثل یک اپ واقعی اجرا شود:
-    - **در اندروید (Chrome):** روی آدرس سایت یا منوی سه نقطه `⋮` بزنید و گزینه **Add to Home screen** یا **Install app** را انتخاب کنید.
-    - **در آیفون (Safari):** دکمه **Share** (مربع با فلش بالا) را بزنید و **Add to Home Screen** را انتخاب کنید.
-    - **در کامپیوتر (Chrome / Edge):** روی آیکون نصب در نوار آدرس کلیک کنید تا در پنجره جداگانه باز شود.
+    - **اندروید (Chrome):** منوی `⋮` را بزنید و **Add to Home screen** یا **Install app** را انتخاب کنید.
+    - **آیفون (Safari):** دکمه **Share** را بزنید و **Add to Home Screen** را انتخاب کنید.
+    - **کامپیوتر (Chrome / Edge):** آیکون نصب در نوار آدرس را بزنید.
     """)
-    st.code(f"https://your-app-name.streamlit.app", language="text")
     st.stop()
 
-# انتخاب حالت
 mode = st.selectbox(
     "حالت:",
-    ["✦ Gemini AHR (هوش جامع)", "🌍 آکادمی زبان‌های دنیا", "💻 Canvas (کدنویسی و نگارش)"],
+    ["Gemini Auto", "Gemini Language Tutor", "Gemini Canvas"],
     label_visibility="collapsed"
 )
 
 target_lang, level = "", ""
-if "آکادمی زبان" in mode:
+if mode == "Gemini Language Tutor":
     c1, c2 = st.columns(2)
     with c1:
         lang_choice = st.selectbox("زبان:", ["انگلیسی", "ترکی", "روسی", "چینی", "عربی", "اسپانیایی", "آلمانی", "فرانسوی", "پشتو", "سایر"])
@@ -275,32 +250,28 @@ if "آکادمی زبان" in mode:
     with c2:
         level = st.selectbox("سطح:", ["0. الفبا و تلفظ", "1. مبتدی", "2. متوسط", "3. پیشرفته"])
 
-# صفحه شروع شبیه Gemini
 if len(st.session_state.messages) == 0:
     st.markdown("""
-    <div class="gemini-hero">
-        <div class="gemini-title">سلام، عبدالهادی</div>
-        <div class="gemini-subtitle">چطور می‌توانم کمکتان کنم؟</div>
-    </div>
+    <div class="gemini-title-grad">سلام، خوش آمدید</div>
+    <div class="gemini-sub">چطور می‌توانم کمکتان کنم؟</div>
     """, unsafe_allow_html=True)
 
-    b1, b2 = st.columns(2)
-    with b1:
-        if st.button("🎙️ تمرین مکالمه صوتی و زبان", use_container_width=True):
-            st.session_state.pending_prompt = "یک مکالمه کوتاه و دوستانه به زبان انگلیسی شروع کن و ترجمه فارسی آن را هم بنویس."
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("💡 ایده‌پردازی پروژه و کد", use_container_width=True):
+            st.session_state.pending_prompt = "۳ ایده کاربردی برای ساخت ابزار هوشمند با پایتون پیشنهاد بده."
             st.rerun()
-        if st.button("💡 ایده‌پردازی پروژه و استارتاپ", use_container_width=True):
-            st.session_state.pending_prompt = "۳ ایده کاربردی برای ساخت اپلیکیشن با هوش مصنوعی پیشنهاد بده."
+        if st.button("🌍 تمرین مکالمه و زبان", use_container_width=True):
+            st.session_state.pending_prompt = "یک مکالمه کوتاه انگلیسی با ترجمه فارسی شروع کن."
             st.rerun()
-    with b2:
-        if st.button("💻 نوشتن کد تمیز و حرفه‌ای", use_container_width=True):
-            st.session_state.pending_prompt = "یک کد پایتون برای دریافت وضعیت آب‌وهوا و خلاصه‌سازی متن بنویس."
+    with c2:
+        if st.button("💻 نوشتن اسکریپت کاربردی", use_container_width=True):
+            st.session_state.pending_prompt = "یک کد پایتون تمیز و مستند برای مدیریت یادداشت‌ها بنویس."
             st.rerun()
-        if st.button("🎨 خلق یک تصویر خلاقانه", use_container_width=True):
-            st.session_state.pending_prompt = "یک تصویر هنری و سینمایی از یک شهر آینده‌نگر در شب توصیف کن تا بسازم."
+        if st.button("🎨 ساخت تصویر خلاقانه", use_container_width=True):
+            st.session_state.pending_prompt = "یک صحنه سینمایی از یک ایستگاه فضایی در مدار زمین توصیف کن تا بسازم."
             st.rerun()
 
-# نمایش پیام‌ها
 for idx, msg in enumerate(st.session_state.messages):
     avatar_char = "✦" if msg["role"] == "assistant" else "👤"
     with st.chat_message(msg["role"], avatar=avatar_char):
@@ -311,88 +282,77 @@ for idx, msg in enumerate(st.session_state.messages):
             should_autoplay = auto_speak and (idx == len(st.session_state.messages) - 1)
             st.audio(msg["audio"], format="audio/mp3", autoplay=should_autoplay)
 
-# ابزارهای صوت، تصویر، دوربین و ساخت عکس
-with st.expander("➕ صوت، دوربین، فایل و ساخت تصویر", expanded=False):
-    tabs = st.tabs(["🎙️ گفتار به متن (زنده)", "🖼️ عکس و دوربین", "🎨 ساخت تصویر"])
+with st.expander("+ | میکروفون، عکس، دوربین و ساخت تصویر", expanded=False):
+    tabs = st.tabs(["🎙️ میکروفون", "🖼️ عکس و دوربین", "🎨 ساخت تصویر"])
 
     with tabs[0]:
-        st.caption("روی دکمه میکروفون بزنید و صحبت کنید؛ متن به صورت خودکار به ورودی چت منتقل می‌شود.")
-        speech_lang = st.selectbox("زبان تشخیص گفتار:", ["fa-IR", "en-US", "ar-SA", "tr-TR", "de-DE", "fr-FR", "es-ES", "ru-RU"])
+        speech_lang = st.selectbox("زبان میکروفون:", ["fa-IR", "en-US", "ar-SA", "tr-TR", "de-DE", "fr-FR", "es-ES", "ru-RU"])
         components.html(f"""
-        <div style="display:flex; align-items:center; gap:10px; padding:8px 0;">
-            <button id="micBtn" onclick="startSpeech()" style="
-                background: linear-gradient(135deg, #4285f4, #9b72cb);
-                color: white; border: none; border-radius: 999px;
-                padding: 10px 18px; font-size: 14px; cursor: pointer; font-family: Vazirmatn, sans-serif;">
-                🎙️ شروع صحبت
+        <div style="display:flex; align-items:center; gap:10px; padding:6px 0;">
+            <button onclick="startSpeech()" style="
+                background:#25262b; color:#e3e3e3; border:1px solid #3c4043;
+                border-radius:999px; padding:8px 16px; font-size:14px; cursor:pointer;">
+                🎙️ صحبت کنید
             </button>
-            <span id="statusTxt" style="color:#9aa0a6; font-size:13px; font-family: Vazirmatn, sans-serif;">آماده شنیدن...</span>
+            <span id="micStatus" style="color:#9aa0a6; font-size:13px;">آماده</span>
         </div>
-        <div id="transcriptBox" style="
-            background:#131314; border:1px solid #2c2e30; border-radius:12px;
-            padding:10px; color:#e3e3e3; min-height:42px; font-size:14px;
-            font-family: Vazirmatn, sans-serif; direction:rtl;"></div>
-        <button id="sendVoiceTextBtn" onclick="sendToStreamlit()" style="
-            margin-top:8px; background:#282a2c; color:#8ab4f8; border:1px solid #3c4043;
-            border-radius:12px; padding:8px 14px; font-size:13px; cursor:pointer; display:none;
-            font-family: Vazirmatn, sans-serif;">
-            ➤ ارسال متن شنیده‌شده به Gemini AHR
+        <div id="micOut" style="
+            background:#141518; border:1px solid #28292e; border-radius:12px;
+            padding:10px; color:#e3e3e3; min-height:38px; font-size:14px; direction:rtl;"></div>
+        <button id="pushBtn" onclick="pushText()" style="
+            margin-top:8px; background:#2b2d33; color:#8ab4f8; border:1px solid #3c4043;
+            border-radius:12px; padding:7px 14px; font-size:13px; cursor:pointer; display:none;">
+            ➤ انتقال به کادر پیام
         </button>
 
         <script>
-        let finalTranscript = '';
+        let finalTxt = '';
         function startSpeech() {{
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {{
-                document.getElementById('statusTxt').innerText = 'مرورگر شما SpeechRecognition را پشتیبانی نمی‌کند؛ از ضبط صوت پایین استفاده کنید.';
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {{
+                document.getElementById('micStatus').innerText = 'مرورگر از تشخیص صوت پشتیبانی نمی‌کند؛ از ضبط صوت پایین استفاده کنید.';
                 return;
             }}
-            const recognition = new SpeechRecognition();
-            recognition.lang = '{speech_lang}';
-            recognition.interimResults = true;
-            recognition.continuous = false;
-
-            document.getElementById('statusTxt').innerText = '🔴 در حال گوش دادن... صحبت کنید';
-            recognition.onresult = function(event) {{
+            const rec = new SR();
+            rec.lang = '{speech_lang}';
+            rec.interimResults = true;
+            rec.continuous = false;
+            document.getElementById('micStatus').innerText = 'در حال گوش دادن...';
+            rec.onresult = (e) => {{
                 let interim = '';
-                for (let i = event.resultIndex; i < event.results.length; ++i) {{
-                    if (event.results[i].isFinal) {{
-                        finalTranscript += event.results[i][0].transcript + ' ';
-                    }} else {{
-                        interim += event.results[i][0].transcript;
-                    }}
+                for (let i = e.resultIndex; i < e.results.length; ++i) {{
+                    if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript + ' ';
+                    else interim += e.results[i][0].transcript;
                 }}
-                document.getElementById('transcriptBox').innerText = (finalTranscript + interim).trim();
-                if ((finalTranscript + interim).trim().length > 0) {{
-                    document.getElementById('sendVoiceTextBtn').style.display = 'inline-block';
-                }}
+                const combined = (finalTxt + interim).trim();
+                document.getElementById('micOut').innerText = combined;
+                if (combined.length > 0) document.getElementById('pushBtn').style.display = 'inline-block';
             }};
-            recognition.onerror = function(e) {{
-                document.getElementById('statusTxt').innerText = 'خطا در میکروفون: ' + e.error;
+            rec.onerror = (e) => {{
+                document.getElementById('micStatus').innerText = 'خطا: ' + e.error;
             }};
-            recognition.onend = function() {{
-                document.getElementById('statusTxt').innerText = '✅ شنیدن پایان یافت';
+            rec.onend = () => {{
+                document.getElementById('micStatus').innerText = 'پایان';
             }};
-            recognition.start();
+            rec.start();
         }}
-
-        function sendToStreamlit() {{
-            const txt = document.getElementById('transcriptBox').innerText.trim();
+        function pushText() {{
+            const txt = document.getElementById('micOut').innerText.trim();
             if (!txt) return;
             const inputs = window.parent.document.querySelectorAll('textarea[data-testid="stChatInputTextArea"]');
             if (inputs.length > 0) {{
-                const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
-                nativeInputValueSetter.call(inputs[0], txt);
+                const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
+                setter.call(inputs[0], txt);
                 inputs[0].dispatchEvent(new Event('input', {{ bubbles: true }}));
                 inputs[0].focus();
-                document.getElementById('statusTxt').innerText = 'متن در کادر پیام قرار گرفت؛ Enter بزنید یا بفرستید.';
+                document.getElementById('micStatus').innerText = 'در کادر پیام قرار گرفت؛ ارسال را بزنید.';
             }}
         }}
         </script>
-        """, height=145)
+        """, height=140)
 
-        fallback_audio = st.audio_input("یا فایل صوتی ضبط کنید:")
-        send_audio_file = st.button("🎧 تحلیل پیام صوتی ضبط‌شده", use_container_width=True)
+        fallback_audio = st.audio_input("ضبط پیام صوتی:")
+        send_audio_file = st.button("🎧 ارسال صوت ضبط‌شده", use_container_width=True)
 
     with tabs[1]:
         col_u, col_c = st.columns(2)
@@ -403,16 +363,17 @@ with st.expander("➕ صوت، دوربین، فایل و ساخت تصویر", 
             camera_photo = st.camera_input("گرفتن عکس:") if cam_on else None
 
     with tabs[2]:
-        d_type = st.selectbox("نوع:", ["تصویر هنری و واقعی", "لوگوی مدرن", "پوستر", "آیکون"])
-        d_ratio = st.selectbox("ابعاد:", ["مربع (1:1)", "عمودی (9:16)", "افقی (16:9)"])
-        d_prompt = st.text_input("توضیح تصویر:", placeholder="مثال: یک ربات آینده‌نگر در حال نقاشی کشیدن...")
+        d_type = st.selectbox("نوع تصویر:", ["تصویر هنری و واقعی", "لوگوی مدرن", "پوستر", "آیکون"])
+        d_ratio = st.selectbox("نسبت تصویر:", ["مربع (1:1)", "عمودی (9:16)", "افقی (16:9)"])
+        d_prompt = st.text_input("توضیح تصویر:", placeholder="مثال: یک ربات مدرن در حال طراحی...")
         if st.button("✨ ساخت تصویر", use_container_width=True):
             if d_prompt.strip() and api_key:
                 w, h = (768, 1280) if "عمودی" in d_ratio else ((1280, 720) if "افقی" in d_ratio else (1024, 1024))
-                with st.spinner("✦ در حال ساخت تصویر..."):
+                with st.spinner("در حال ساخت تصویر..."):
                     try:
                         genai.configure(api_key=api_key)
-                        tr = genai.GenerativeModel("gemini-2.5-flash").generate_content(
+                        tr_model = get_gemini_model()
+                        tr = tr_model.generate_content(
                             f"Translate into a detailed English AI image prompt. Style: {d_type}. Request: {d_prompt}. Output ONLY English prompt."
                         )
                         img_bytes = generate_ai_image(tr.text.strip(), width=w, height=h)
@@ -426,7 +387,7 @@ with st.expander("➕ صوت، دوربین، فایل و ساخت تصویر", 
                                     pass
                             st.session_state.messages.append({
                                 "role": "assistant",
-                                "content": f"تصویر شما ساخته شد: **{d_prompt}**",
+                                "content": f"تصویر ساخته شد: **{d_prompt}**",
                                 "image_bytes": img_bytes,
                                 "audio": audio_bytes
                             })
@@ -434,8 +395,7 @@ with st.expander("➕ صوت، دوربین، فایل و ساخت تصویر", 
                     except Exception as e:
                         st.error(f"خطا: {e}")
 
-# ورودی اصلی پایین صفحه
-chat_input_val = st.chat_input("از Gemini AHR بپرسید...")
+chat_input_val = st.chat_input("Ask Gemini")
 active_prompt = chat_input_val or st.session_state.pending_prompt
 st.session_state.pending_prompt = None
 
@@ -464,16 +424,16 @@ if active_prompt:
     creator_bio = "سازنده تو AHR (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی، ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی است."
     base_persona = f"تو «Gemini AHR» هستی که توسط «AHR» (عبدالهادی روشن) ساخته شده‌ای. {creator_bio} به تمام زبان‌ها مسلط هستی و پاسخ‌هایی روان، دقیق و ساختاریافته می‌دهی."
 
-    if "آکادمی زبان" in mode:
+    if mode == "Gemini Language Tutor":
         sys_inst = base_persona + f" در نقش استاد زبان {target_lang} در سطح {level} آموزش بده."
-    elif "Canvas" in mode:
+    elif mode == "Gemini Canvas":
         sys_inst = base_persona + " در حالت Canvas هستی؛ کدهای کامل و مقالات حرفه‌ای بنویس."
     else:
         sys_inst = base_persona
 
     try:
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(model_name="gemini-2.5-flash", system_instruction=sys_inst)
+        model = get_gemini_model(system_instruction=sys_inst)
         history = [
             {"role": "user" if m["role"] == "user" else "model", "parts": [m["content"]]}
             for m in st.session_state.messages[:-1]
@@ -495,7 +455,7 @@ if active_prompt:
         if 'fallback_audio' in locals() and fallback_audio is not None:
             parts.append({"mime_type": "audio/wav", "data": fallback_audio.getvalue()})
 
-        with st.spinner("✦ در حال پاسخ‌گویی..."):
+        with st.spinner("در حال پردازش..."):
             res = chat.send_message(parts)
             reply_text = res.text
             audio_bytes = None
