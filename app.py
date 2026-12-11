@@ -99,8 +99,7 @@ async def generate_neural_voice(text, voice_id):
     async for chunk in communicate.stream():
         if chunk["type"] == "audio":
             audio_data.write(chunk["data"])
-    audio_data.seek(0)
-    return audio_data
+    return audio_data.getvalue()
 
 def search_the_web(query):
     try:
@@ -116,7 +115,7 @@ def generate_ai_image(prompt_en, width=1024, height=1024):
     seed = random.randint(1, 999999)
     encoded_prompt = urllib.parse.quote(prompt_en)
     url = f"https://pollinations.ai{encoded_prompt}?width={width}&height={height}&seed={seed}&nologo=true"
-    response = requests.get(url, timeout=45)
+    response = requests.get(url, timeout=60)
     if response.status_code == 200:
         return response.content
     return None
@@ -146,7 +145,7 @@ with st.sidebar:
     auto_speak = st.checkbox("🔊 پخش خودکار صدا", value=False)
     use_web_search = st.checkbox("🌐 جستجوی زنده اینترنت", value=True)
 
-    if "messages" in st.session_state and len(st.session_state.messages) > 0:
+    if len(st.session_state.messages) > 0:
         chat_export = "\n\n".join([f"{m['role'].upper()}: {m['content']}" for m in st.session_state.messages])
         st.download_button("📥 ذخیره گفتگو (Notebook)", data=chat_export, file_name="AHR_Notebook.txt", use_container_width=True)
 
@@ -170,6 +169,8 @@ with top_col1:
 with top_col2:
     if api_key:
         st.markdown("<div style='text-align:left; color:#38bdf8; font-size:13px; padding-top:8px;'>● متصل</div>", unsafe_allow_html=True)
+    else:
+        st.markdown("<div style='text-align:left; color:#f87171; font-size:13px; padding-top:8px;'>● کلید ناموجود</div>", unsafe_allow_html=True)
 
 if nav_section == "🖼️ گالری تصاویر ساخته‌شده (Library)":
     st.subheader("🖼️ گالری تصاویر و لوگوهای ساخته‌شده")
@@ -203,10 +204,15 @@ if len(st.session_state.messages) == 0:
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
-        if "image" in msg and msg["image"]:
+        if "image" in msg and msg["image"] is not None:
             st.image(msg["image"], width=260)
-        if msg["role"] == "assistant" and "audio" in msg and msg["audio"]:
-            st.audio(msg["audio"], format="audio/mp3", autoplay=False)
+        if msg["role"] == "assistant" and "audio" in msg and msg["audio"] is not None:
+            st.audio(msg["audio"], format="audio/mp3")
+
+uploaded_image = None
+camera_photo = None
+voice_input = None
+send_voice_btn = False
 
 with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، فایل، تماس ویدیویی، ساخت لوگو و تصویر)", expanded=False):
     tool_tabs = st.tabs(["📷 عکس و فایل", "📹 تماس ویدیویی و صوتی", "🎨 ساخت نامحدود عکس و لوگو"])
@@ -231,81 +237,12 @@ with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، ف�
         d_ratio = st.selectbox("ابعاد:", ["مربع (1024x1024)", "عمودی (768x1280)", "افقی (1280x720)"])
         d_prompt = st.text_input("توضیح تصویر یا لوگو (به فارسی یا انگلیسی):", placeholder="مثال: یک لوگوی مدرن آبی و طلایی برای برند AHR...")
         if st.button("✨ تولید تصویر / لوگو (نامحدود)", use_container_width=True):
-            if d_prompt.strip() and api_key:
+            if not api_key:
+                st.error("⚠️ کلید GEMINI_API_KEY در بخش Secrets تنظیم نشده است!")
+            elif d_prompt.strip():
                 w, h = (768, 1280) if "عمودی" in d_ratio else ((1280, 720) if "افقی" in d_ratio else (1024, 1024))
                 with st.spinner("🎨 در حال خلق اثر..."):
                     try:
                         genai.configure(api_key=api_key)
-                        tr = genai.GenerativeModel("gemini-3.5-flash-lite").generate_content(f"Translate into a detailed English AI image prompt. Style: {d_type}. Request: {d_prompt}. Output ONLY English prompt.")
-                        img_bytes = generate_ai_image(tr.text.strip(), width=w, height=h)
-                        if img_bytes:
-                            st.session_state.gallery.append({"prompt": d_prompt, "bytes": img_bytes})
-                            st.session_state.messages.append({"role": "assistant", "content": f"🎨 طراحی شما آماده شد: **{d_prompt}**", "image": img_bytes})
-                            st.rerun()
-                    except Exception as e:
-                        st.error(f"Error: {e}")
-
-text_prompt = st.chat_input("از مغز متفکر AHR بپرسید...")
-
-active_prompt = text_prompt
-if 'send_voice_btn' in locals() and send_voice_btn and not active_prompt and voice_input is not None:
-    active_prompt = "به صدای من گوش بده و مثل تماس تلفنی زنده پاسخ بده."
-
-if active_prompt:
-    if not api_key:
-        st.error("⚠️ کلید API تنظیم نشده است!")
-        st.stop()
-
-    active_image = camera_photo if ('camera_photo' in locals() and camera_photo is not None) else ('uploaded_image' in locals() and uploaded_image)
-
-    st.session_state.messages.append({"role": "user", "content": active_prompt, "image": active_image})
-    with st.chat_message("user"):
-        st.markdown(active_prompt)
-        if active_image:
-            st.image(active_image, width=220)
-
-    creator_bio = "سازنده تو AHR (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی، ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی است."
-    base_persona = f"تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن) ساخته شده‌ای. {creator_bio} به تمام زبان‌های دنیا مسلط هستی، با لحنی انسانی و صمیمی پاسخ می‌دهی و تصویر و صوت را با دقت تحلیل می‌کنی."
-
-    if "آکادمی تمام زبان‌های دنیا" in mode:
-        sys_inst = base_persona + f" در نقش استاد زبان {target_lang} در سطح {level} از الفبا تا پیشرفته آموزش بده."
-    elif "Canvas" in mode:
-        sys_inst = base_persona + " در حالت Canvas هستی؛ کدهای کامل، ساختاریافته و مقالات حرفه‌ای بنویس."
-    else:
-        sys_inst = base_persona
-
-    try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(model_name="gemini-3.5-flash-lite", system_instruction=sys_inst)
-        chat_history = [{"role": "user" if m["role"] == "user" else "model", "parts": [m["content"]]} for m in st.session_state.messages[:-1]]
-        chat = model.start_chat(history=chat_history)
-
-        final_prompt = active_prompt
-        if use_web_search and not active_image and ('voice_input' not in locals() or voice_input is None) and len(active_prompt.strip()) > 3:
-            q_res = model.generate_content(f"اگر این سوال نیاز به جستجوی وب دارد فقط عبارت جستجو (حداکثر ۵ کلمه) بنویس، وگرنه بنویس NO_SEARCH: {active_prompt}")
-            sq = q_res.text.strip()
-            if "NO_SEARCH" not in sq and len(sq) > 2:
-                wd = search_the_web(sq)
-                if wd:
-                    final_prompt = f"سوال: {active_prompt}\nاطلاعات وب: {wd}\nپاسخ را طبیعی بنویس."
-
-        parts = [final_prompt]
-        if active_image:
-            parts.append(Image.open(active_image))
-        if 'voice_input' in locals() and voice_input is not None:
-            parts.append({"mime_type": "audio/wav", "data": voice_input.read()})
-
-        with st.spinner("✦ در حال پردازش..."):
-            res = chat.send_message(parts)
-            reply_text = res.text
-            audio_out = None
-            if auto_speak or ('voice_input' in locals() and voice_input is not None):
-                try:
-                    audio_out = asyncio.run(generate_neural_voice(reply_text, selected_voice_id))
-                except Exception:
-                    audio_out = None
-
-        st.session_state.messages.append({"role": "assistant", "content": reply_text, "audio": audio_out})
-        st.rerun()
-    except Exception as e:
-        st.error(f"Error: {e}")
+                        tr = genai.GenerativeModel("gemini-2.5-flash").generate_content(
+                            f"Translate into a detailed English AI image prompt. Style: {d_type}. Request: {d_prompt}. Output ONLY English prompt."
