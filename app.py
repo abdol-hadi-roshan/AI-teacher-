@@ -14,9 +14,32 @@ st.set_page_config(page_title="مغز متفکر AHR", page_icon="✦", layout="
 
 st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap');
+
+html, body, [class*="css"], .stApp, .stMarkdown, p, div, span, label, input, textarea, select, button {
+    font-family: 'Vazirmatn', Tahoma, Arial, sans-serif !important;
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+[data-testid="stSidebar"], [data-testid="stSidebar"] * {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+[data-testid="stChatMessage"], [data-testid="stChatMessage"] * {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
 .stApp { background-color: #0b0d13; color: #f1f5f9; }
 .hero-box {
-    text-align: center;
+    text-align: center !important;
     padding: 45px 15px 25px 15px;
     background: radial-gradient(circle at bottom, rgba(30, 58, 138, 0.35) 0%, rgba(11, 13, 19, 0) 70%);
     border-radius: 24px;
@@ -39,18 +62,20 @@ st.markdown("""
     font-weight: 600;
     color: #e2e8f0;
     margin-top: 8px;
+    text-align: center !important;
 }
 .hero-sub {
     font-size: 13px;
     color: #94a3b8;
     margin-top: 4px;
+    text-align: center !important;
 }
 .video-call-card {
     background: linear-gradient(145deg, #131722, #1e2536);
     border: 1px solid #38bdf8;
     border-radius: 20px;
     padding: 15px;
-    text-align: center;
+    text-align: center !important;
     margin-bottom: 10px;
 }
 .avatar-circle {
@@ -62,6 +87,7 @@ st.markdown("""
     border-radius: 50%;
     border: 2px solid #38bdf8;
     animation: pulse 2s infinite;
+    text-align: center !important;
 }
 @keyframes pulse {
     0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6); }
@@ -115,7 +141,7 @@ def search_the_web(query):
 def generate_ai_image(prompt_en, width=1024, height=1024):
     seed = random.randint(1, 999999)
     encoded_prompt = urllib.parse.quote(prompt_en)
-    url = f"https://pollinations.ai{encoded_prompt}?width={width}&height={height}&seed={seed}&nologo=true"
+    url = f"https://pollinations.ai/prompt/{encoded_prompt}?width={width}&height={height}&seed={seed}&nologo=true"
     response = requests.get(url, timeout=45)
     if response.status_code == 200:
         return response.content
@@ -210,7 +236,7 @@ for msg in st.session_state.messages:
 
 with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، فایل، تماس ویدیویی، ساخت لوگو و تصویر)", expanded=False):
     tool_tabs = st.tabs(["📷 عکس و فایل", "📹 تماس ویدیویی و صوتی", "🎨 ساخت نامحدود عکس و لوگو"])
-    
+
     with tool_tabs[0]:
         t_col1, t_col2 = st.columns(2)
         with t_col1:
@@ -265,7 +291,7 @@ if active_prompt:
             st.image(active_image, width=220)
 
     creator_bio = "سازنده تو AHR (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی، ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی است."
-    base_persona = f"تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن) ساخته شده‌ای. {creator_bio} به تمام زبان‌های دنیا مسلط هستی، با لحنی انسانی و صمیمی پاسخ می‌دهی و تصویر و صوت را با دقت تحلیل می‌کنی."
+    base_persona = f"تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن) ساخته شده‌ای. {creator_bio} به تمام زبان‌های دنیا مسلط هستی، با لحنی انسانی و صمیمی پاسخ می‌دهی و تصویر و صوت را با دقت تحلیل می‌کنی. متن‌های فارسی را روان، درست و بدون به‌هم‌ریختگی حروف و علائم بنویس."
 
     if "آکادمی تمام زبان‌های دنیا" in mode:
         sys_inst = base_persona + f" در نقش استاد زبان {target_lang} در سطح {level} از الفبا تا پیشرفته آموزش بده."
