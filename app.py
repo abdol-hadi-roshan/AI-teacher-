@@ -93,14 +93,13 @@ VOICE_OPTIONS = {
 }
 
 async def generate_neural_voice(text, voice_id):
-    clean_text = text.replace("*", "").replace("#", "").replace("`", "")[:600]
+    clean_text = text.replace("*", "").replace("#", "").replace("`", "")[:800]
     communicate = edge_tts.Communicate(clean_text, voice_id)
     audio_data = io.BytesIO()
     async for chunk in communicate.stream():
         if chunk["type"] == "audio":
             audio_data.write(chunk["data"])
-    audio_data.seek(0)
-    return audio_data
+    return audio_data.getvalue()
 
 def search_the_web(query):
     try:
@@ -116,7 +115,7 @@ def generate_ai_image(prompt_en, width=1024, height=1024):
     seed = random.randint(1, 999999)
     encoded_prompt = urllib.parse.quote(prompt_en)
     url = f"https://pollinations.ai{encoded_prompt}?width={width}&height={height}&seed={seed}&nologo=true"
-    response = requests.get(url, timeout=45)
+    response = requests.get(url, timeout=60)
     if response.status_code == 200:
         return response.content
     return None
@@ -127,6 +126,8 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "gallery" not in st.session_state:
     st.session_state.gallery = []
+if "voice_counter" not in st.session_state:
+    st.session_state.voice_counter = 0
 
 with st.sidebar:
     st.markdown("### ✦ مغز متفکر AHR")
@@ -143,10 +144,10 @@ with st.sidebar:
     st.markdown("---")
     selected_voice_label = st.selectbox("🗣️ صدای پاسخگو:", list(VOICE_OPTIONS.keys()))
     selected_voice_id = VOICE_OPTIONS[selected_voice_label]
-    auto_speak = st.checkbox("🔊 پخش خودکار صدا", value=False)
+    auto_speak = st.checkbox("🔊 پخش خودکار صدا", value=True)
     use_web_search = st.checkbox("🌐 جستجوی زنده اینترنت", value=True)
 
-    if "messages" in st.session_state and len(st.session_state.messages) > 0:
+    if len(st.session_state.messages) > 0:
         chat_export = "\n\n".join([f"{m['role'].upper()}: {m['content']}" for m in st.session_state.messages])
         st.download_button("📥 ذخیره گفتگو (Notebook)", data=chat_export, file_name="AHR_Notebook.txt", use_container_width=True)
 
@@ -200,31 +201,32 @@ if len(st.session_state.messages) == 0:
     </div>
     """, unsafe_allow_html=True)
 
-for msg in st.session_state.messages:
+for i, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
-        if "image" in msg and msg["image"]:
+        if "image" in msg and msg["image"] is not None:
             st.image(msg["image"], width=260)
-        if msg["role"] == "assistant" and "audio" in msg and msg["audio"]:
-            st.audio(msg["audio"], format="audio/mp3", autoplay=False)
+        if msg["role"] == "assistant" and "audio" in msg and msg["audio"] is not None:
+            is_latest = (i == len(st.session_state.messages) - 1)
+            st.audio(msg["audio"], format="audio/mp3", autoplay=is_latest)
 
-with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، فایل، تماس ویدیویی، ساخت لوگو و تصویر)", expanded=False):
-    tool_tabs = st.tabs(["📷 عکس و فایل", "📹 تماس ویدیویی و صوتی", "🎨 ساخت نامحدود عکس و لوگو"])
+with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، فایل، تماس ویدیویی، ساخت لوگو و تصویر)", expanded=True):
+    tool_tabs = st.tabs(["📹 تماس ویدیویی و صوتی", "📷 عکس و فایل", "🎨 ساخت نامحدود عکس و لوگو"])
     
     with tool_tabs[0]:
+        av_label = st.selectbox("🎭 انتخاب چهره هوش مصنوعی:", list(AVATAR_OPTIONS.keys()))
+        av_icon = AVATAR_OPTIONS[av_label]
+        st.markdown(f"<div class='video-call-card'><div class='avatar-circle'>{av_icon}</div><b>{av_label}</b></div>", unsafe_allow_html=True)
+        voice_input = st.audio_input("🎙️ روی آیکون میکروفون بزنید، صحبت کنید و سپس دکمه ارسال را بزنید:", key=f"mic_{st.session_state.voice_counter}")
+        send_voice_btn = st.button("📞 ارسال صدا در تماس", type="primary", use_container_width=True)
+
+    with tool_tabs[1]:
         t_col1, t_col2 = st.columns(2)
         with t_col1:
             uploaded_image = st.file_uploader("🖼️ Photos / Files (آپلود عکس یا سند):", type=["jpg", "jpeg", "png"])
         with t_col2:
             enable_cam = st.toggle("📷 روشن کردن دوربین")
             camera_photo = st.camera_input("گرفتن عکس:") if enable_cam else None
-
-    with tool_tabs[1]:
-        av_label = st.selectbox("🎭 انتخاب چهره هوش مصنوعی:", list(AVATAR_OPTIONS.keys()))
-        av_icon = AVATAR_OPTIONS[av_label]
-        st.markdown(f"<div class='video-call-card'><div class='avatar-circle'>{av_icon}</div><b>{av_label}</b></div>", unsafe_allow_html=True)
-        voice_input = st.audio_input("🎙️ میکروفون تماس تلفنی (صحبت کنید):")
-        send_voice_btn = st.button("📞 ارسال صدا در تماس", type="primary", use_container_width=True)
 
     with tool_tabs[2]:
         d_type = st.selectbox("نوع طراحی:", ["🏢 لوگوی حرفه‌ای (Logo)", "📢 پوستر تبلیغاتی (Poster)", "🖼️ تصویر هنری و واقعی (Image)", "📱 آیکون اپلیکیشن (Icon)"])
@@ -236,8 +238,9 @@ with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، ف�
                 with st.spinner("🎨 در حال خلق اثر..."):
                     try:
                         genai.configure(api_key=api_key)
-                        tr = genai.GenerativeModel("gemini-3.5-flash-lite").generate_content(f"Translate into a detailed English AI image prompt. Style: {d_type}. Request: {d_prompt}. Output ONLY English prompt.")
+                        tr = genai.GenerativeModel("gemini-2.5-flash").generate_content(f"Translate into a detailed English AI image prompt. Style: {d_type}. Request: {d_prompt}. Output ONLY English prompt.")
                         img_bytes = generate_ai_image(tr.text.strip(), width=w, height=h)
+                        if img_bytes:
                         if img_bytes:
                             st.session_state.gallery.append({"prompt": d_prompt, "bytes": img_bytes})
                             st.session_state.messages.append({"role": "assistant", "content": f"🎨 طراحی شما آماده شد: **{d_prompt}**", "image": img_bytes})
@@ -247,22 +250,33 @@ with st.expander("➕ ابزارهای هوشمند (دوربین، عکس، ف�
 
 text_prompt = st.chat_input("از مغز متفکر AHR بپرسید...")
 
+is_voice_call = False
+audio_bytes_input = None
+
+if send_voice_btn:
+    if voice_input is not None:
+        audio_bytes_input = voice_input.getvalue()
+        is_voice_call = True
+    else:
+        st.warning("⚠️ ابتدا روی آیکون میکروفون بالا بزنید، پیام خود را ضبط کنید و سپس دکمه ارسال را بزنید.")
+
 active_prompt = text_prompt
-if 'send_voice_btn' in locals() and send_voice_btn and not active_prompt and voice_input is not None:
-    active_prompt = "به صدای من گوش بده و مثل تماس تلفنی زنده پاسخ بده."
+if is_voice_call and not active_prompt:
+    active_prompt = "🎙️ [پیام صوتی کاربر]"
 
 if active_prompt:
     if not api_key:
         st.error("⚠️ کلید API تنظیم نشده است!")
         st.stop()
 
-    active_image = camera_photo if ('camera_photo' in locals() and camera_photo is not None) else ('uploaded_image' in locals() and uploaded_image)
+    active_image = camera_photo if camera_photo is not None else uploaded_image
+    img_bytes_for_chat = active_image.getvalue() if active_image is not None else None
 
-    st.session_state.messages.append({"role": "user", "content": active_prompt, "image": active_image})
+    st.session_state.messages.append({"role": "user", "content": active_prompt, "image": img_bytes_for_chat})
     with st.chat_message("user"):
         st.markdown(active_prompt)
-        if active_image:
-            st.image(active_image, width=220)
+        if img_bytes_for_chat:
+            st.image(img_bytes_for_chat, width=220)
 
     creator_bio = "سازنده تو AHR (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی، ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی است."
     base_persona = f"تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن) ساخته شده‌ای. {creator_bio} به تمام زبان‌های دنیا مسلط هستی، با لحنی انسانی و صمیمی پاسخ می‌دهی و تصویر و صوت را با دقت تحلیل می‌کنی."
@@ -276,12 +290,14 @@ if active_prompt:
 
     try:
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(model_name="gemini-3.5-flash-lite", system_instruction=sys_inst)
+        model = genai.GenerativeModel(model_name="gemini-2.5-flash", system_instruction=sys_inst)
         chat_history = [{"role": "user" if m["role"] == "user" else "model", "parts": [m["content"]]} for m in st.session_state.messages[:-1]]
         chat = model.start_chat(history=chat_history)
 
         final_prompt = active_prompt
-        if use_web_search and not active_image and ('voice_input' not in locals() or voice_input is None) and len(active_prompt.strip()) > 3:
+        if is_voice_call:
+            final_prompt = "کاربر یک پیام صوتی فرستاده است. به صدای او با دقت گوش بده و مستقیماً، کوتاه و صمیمی مثل یک مکالمه تلفنی زنده به همان زبان صحبتش پاسخ بده."
+        elif use_web_search and not img_bytes_for_chat and len(active_prompt.strip()) > 3:
             q_res = model.generate_content(f"اگر این سوال نیاز به جستجوی وب دارد فقط عبارت جستجو (حداکثر ۵ کلمه) بنویس، وگرنه بنویس NO_SEARCH: {active_prompt}")
             sq = q_res.text.strip()
             if "NO_SEARCH" not in sq and len(sq) > 2:
@@ -290,22 +306,24 @@ if active_prompt:
                     final_prompt = f"سوال: {active_prompt}\nاطلاعات وب: {wd}\nپاسخ را طبیعی بنویس."
 
         parts = [final_prompt]
-        if active_image:
-            parts.append(Image.open(active_image))
-        if 'voice_input' in locals() and voice_input is not None:
-            parts.append({"mime_type": "audio/wav", "data": voice_input.read()})
+        if img_bytes_for_chat:
+            parts.append(Image.open(io.BytesIO(img_bytes_for_chat)))
+        if is_voice_call and audio_bytes_input:
+            parts.append({"mime_type": "audio/wav", "data": audio_bytes_input})
 
-        with st.spinner("✦ در حال پردازش..."):
+        with st.spinner("✦ در حال گوش دادن و پردازش..."):
             res = chat.send_message(parts)
             reply_text = res.text
             audio_out = None
-            if auto_speak or ('voice_input' in locals() and voice_input is not None):
+            if auto_speak or is_voice_call:
                 try:
                     audio_out = asyncio.run(generate_neural_voice(reply_text, selected_voice_id))
                 except Exception:
                     audio_out = None
 
         st.session_state.messages.append({"role": "assistant", "content": reply_text, "audio": audio_out})
+        if is_voice_call:
+            st.session_state.voice_counter += 1
         st.rerun()
     except Exception as e:
         st.error(f"Error: {e}")
