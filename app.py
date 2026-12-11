@@ -486,4 +486,30 @@ if active_prompt:
             sq = q_res.text.strip()
             if "NO_SEARCH" not in sq and len(sq) > 2:
                 wd = search_the_web(sq)
-                i
+                if wd:
+                    final_prompt = f"سوال: {active_prompt}\nنتایج وب:\n{wd}\nپاسخ دقیق و طبیعی بده."
+
+        parts = [final_prompt]
+        if img_bytes:
+            parts.append(Image.open(io.BytesIO(img_bytes)))
+        if 'fallback_audio' in locals() and fallback_audio is not None:
+            parts.append({"mime_type": "audio/wav", "data": fallback_audio.getvalue()})
+
+        with st.spinner("✦ در حال پاسخ‌گویی..."):
+            res = chat.send_message(parts)
+            reply_text = res.text
+            audio_bytes = None
+            if auto_speak or ('fallback_audio' in locals() and fallback_audio is not None):
+                try:
+                    audio_bytes = asyncio.run(generate_neural_voice(reply_text, selected_voice_id))
+                except Exception:
+                    audio_bytes = None
+
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": reply_text,
+            "audio": audio_bytes
+        })
+        st.rerun()
+    except Exception as e:
+        st.error(f"خطا: {e}")
