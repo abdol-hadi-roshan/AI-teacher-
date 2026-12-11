@@ -2,5 +2,5 @@ streamlit
 google-generativeai
 duckduckgo-search
 edge-tts
-Pillow
 requests
+Pillow
