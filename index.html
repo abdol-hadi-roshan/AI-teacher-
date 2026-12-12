@@ -6,23 +6,24 @@
     <title>مغز متفکر AHR</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
-        body {
+        html, body {
             background-color: #07080c;
             background-image: radial-gradient(circle at bottom center, rgba(29, 78, 216, 0.32) 0%, #07080c 65%);
             color: #f8fafc;
             display: flex;
             flex-direction: column;
-            height: 100vh;
+            height: 100dvh;
+            width: 100%;
             overflow: hidden;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
         }
-        /* Top Bar */
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; z-index: 10; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; z-index: 10; flex-shrink: 0; }
         .top-btn { background: none; border: none; color: #e2e8f0; font-size: 20px; cursor: pointer; padding: 6px; }
         .model-select { background: transparent; border: none; color: #e2e8f0; font-size: 15px; font-weight: bold; outline: none; }
         .upgrade-pill { background: #1e293b; color: #93c5fd; border: 1px solid #334155; padding: 6px 14px; border-radius: 18px; font-size: 12px; font-weight: bold; cursor: pointer; }
         .avatar-badge { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #d97706, #78350f); color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
 
-        /* Sidebar Drawer (Screenshot 2) */
         .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: none; z-index: 90; }
         .sidebar { position: fixed; top: 0; right: -295px; width: 285px; height: 100%; background: #0d0f14; border-left: 1px solid #1e293b; transition: 0.3s; z-index: 100; display: flex; flex-direction: column; padding: 16px; }
         .sidebar.open { right: 0; }
@@ -33,7 +34,6 @@
         .recents-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
         .recent-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #94a3b8; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* Bottom Plus Sheet (Screenshot 3) */
         .plus-sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: #13161f; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 16px 18px 24px 18px; transition: 0.3s; z-index: 110; border-top: 1px solid #1e293b; max-height: 82vh; overflow-y: auto; }
         .plus-sheet.open { bottom: 0; }
         .sheet-handle { width: 40px; height: 4px; background: #334155; border-radius: 4px; margin: 0 auto 16px auto; }
@@ -45,48 +45,40 @@
         .tool-title { font-size: 14px; color: #f1f5f9; }
         .tool-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
-        /* Main Views */
-        .view { flex: 1; overflow-y: auto; padding: 16px; display: none; flex-direction: column; gap: 12px; }
+        .view { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding: 16px; display: none; flex-direction: column; gap: 12px; }
         .view.active { display: flex; }
 
-        /* Hero Center (Screenshot 1) */
         .hero { margin: auto; text-align: center; padding: 20px; }
         .four-star { font-size: 54px; background: linear-gradient(135deg, #3b82f6, #10b981, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; margin-bottom: 10px; }
         .hero h1 { font-size: 24px; font-weight: normal; color: #e2e8f0; }
 
-        /* Messages */
-        .msg { max-width: 85%; padding: 12px 16px; border-radius: 20px; font-size: 14px; line-height: 1.6; word-wrap: break-word; }
+        .msg { max-width: 85%; padding: 12px 16px; border-radius: 20px; font-size: 14px; line-height: 1.6; word-wrap: break-word; flex-shrink: 0; }
         .msg.user { align-self: flex-start; background: #1e293b; color: #fff; border-bottom-right-radius: 4px; }
         .msg.ai { align-self: flex-end; background: #11141d; color: #f1f5f9; border: 1px solid #1e293b; border-bottom-left-radius: 4px; }
         .msg img { max-width: 100%; border-radius: 12px; margin-top: 8px; }
 
-        /* Bottom Suggestions & Pill Input */
-        .suggestions { padding: 0 20px 10px 20px; display: flex; flex-direction: column; gap: 12px; }
+        .suggestions { padding: 0 20px 10px 20px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
         .sug-row { display: flex; align-items: center; gap: 12px; color: #cbd5e1; font-size: 13px; cursor: pointer; }
-        .bottom-area { padding: 8px 14px 16px 14px; }
+        .bottom-area { padding: 8px 14px 16px 14px; flex-shrink: 0; }
         .pill-input { display: flex; align-items: center; gap: 8px; background: #161923; border: 1px solid #262b38; padding: 6px 10px; border-radius: 28px; }
         .pill-input input { flex: 1; background: transparent; border: none; color: #f8fafc; font-size: 14px; padding: 8px; outline: none; }
         .p-icon { background: none; border: none; color: #cbd5e1; font-size: 19px; cursor: pointer; padding: 6px; }
         .send-circle { width: 36px; height: 36px; border-radius: 50%; background: #262b38; color: #f8fafc; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-        /* Voice Orb Overlay */
         .voice-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #07080c; z-index: 200; display: none; flex-direction: column; justify-content: space-between; padding: 16px; }
         .voice-overlay.active { display: flex; }
-        .blue-orb { width: 115px; height: 115px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb); box-shadow: 0 0 40px rgba(37, 99, 235, 0.5); margin: auto; }
-        .blue-orb.listening { animation: pulse 1.4s infinite; }
-        @keyframes pulse { 0% { transform: scale(0.95); } 50% { transform: scale(1.12); } 100% { transform: scale(0.95); } }
+        .blue-orb { width: 115px; height: 115px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb); box-shadow: 0 0 40px rgba(37, 99, 235, 0.5); margin: auto; cursor: pointer; }
+        .blue-orb.listening { animation: pulse 1.2s infinite; background: radial-gradient(circle at 30% 30%, #f87171, #dc2626); }
+        @keyframes pulse { 0% { transform: scale(0.95); } 50% { transform: scale(1.14); } 100% { transform: scale(0.95); } }
 
-        /* Cards */
         .card { background: #13161f; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; }
         input.field, textarea.field, select.field { width: 100%; background: #1c202c; border: 1px solid #334155; color: #fff; padding: 11px; border-radius: 12px; font-size: 14px; margin-top: 8px; outline: none; }
         .action-btn { background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: bold; width: 100%; margin-top: 10px; cursor: pointer; }
     </style>
 </head>
 <body>
-
     <div class="overlay" id="overlay" onclick="closeAllMenus()"></div>
 
-    <!-- Left Sidebar Menu (Screenshot 2) -->
     <div class="sidebar" id="sidebar">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <span style="font-weight:bold; font-size:16px;">مغز متفکر AHR</span>
@@ -106,7 +98,6 @@
         </div>
     </div>
 
-    <!-- Bottom Plus Tools Sheet (Screenshot 3) -->
     <div class="plus-sheet" id="plus-sheet">
         <div class="sheet-handle"></div>
         <div class="top-tiles">
@@ -135,7 +126,6 @@
         </div>
     </div>
 
-    <!-- Top Navigation Bar -->
     <div class="header">
         <div class="avatar-badge">AHR</div>
         <button class="upgrade-pill" onclick="openVoiceCall()">🎙️ تماس زنده</button>
@@ -148,7 +138,6 @@
         <button class="top-btn" onclick="openSidebar()">＝</button>
     </div>
 
-    <!-- 1. Chat View -->
     <div id="view-chat" class="view active">
         <div class="hero" id="hero-box">
             <div class="four-star">✦</div>
@@ -157,7 +146,6 @@
         </div>
     </div>
 
-    <!-- 2. Images Gallery View -->
     <div id="view-images" class="view">
         <div class="card">
             <h3>🖼️ گالری تصاویر و لوگوهای ساخته‌شده</h3>
@@ -165,7 +153,6 @@
         </div>
     </div>
 
-    <!-- 3. Notebooks View -->
     <div id="view-notebooks" class="view">
         <div class="card">
             <h3>📓 دفترچه یادداشت و پروژه‌ها</h3>
@@ -176,7 +163,6 @@
         </div>
     </div>
 
-    <!-- 4. Scheduled View -->
     <div id="view-scheduled" class="view">
         <div class="card">
             <h3>🕒 برنامه‌ریزی و یادآورهای هوشمند</h3>
@@ -186,7 +172,6 @@
         </div>
     </div>
 
-    <!-- 5. Customise View -->
     <div id="view-customise" class="view">
         <div class="card">
             <h3>⚙️ شخصی‌سازی رفتار هوش مصنوعی</h3>
@@ -196,14 +181,12 @@
         </div>
     </div>
 
-    <!-- Quick Suggestions -->
     <div class="suggestions" id="suggestions-box">
         <div class="sug-row" onclick="useSuggestion('تصویر بساز: یک لوگوی مدرن و لوکس برای برند AHR')">🎨 <span>ساخت لوگو، پوستر یا تصویر نامحدود</span></div>
         <div class="sug-row" onclick="useSuggestion('آموزش زبان انگلیسی را از صفر و الفبا شروع کن')">📖 <span>آموزش گام‌به‌گام تمام زبان‌های دنیا</span></div>
         <div class="sug-row" onclick="useSuggestion('یک برنامه حرفه‌ای با پایتون بنویس')">💻 <span>برنامه‌نویسی و تحقیق جامع (Canvas)</span></div>
     </div>
 
-    <!-- Bottom Pill Input -->
     <div class="bottom-area" id="bottom-area">
         <div class="pill-input">
             <button class="send-circle" onclick="sendMessage()">↑</button>
@@ -213,7 +196,6 @@
         </div>
     </div>
 
-    <!-- Voice Call Overlay -->
     <div class="voice-overlay" id="voice-overlay">
         <div class="header">
             <button class="top-btn" onclick="closeVoiceCall()">✕</button>
@@ -222,7 +204,7 @@
         </div>
         <div style="margin:auto; text-align:center; padding:20px;">
             <div class="blue-orb" id="blue-orb" onclick="startVoiceRecognition()"></div>
-            <p id="voice-status" style="margin-top:24px; color:#cbd5e1; font-size:14px; line-height:1.6;">روی دایره آبی بزنید و صحبت کنید...</p>
+            <p id="voice-status" style="margin-top:24px; color:#cbd5e1; font-size:14px; line-height:1.6;">روی دایره آبی بزنید تا ضبط صدا شروع شود...</p>
         </div>
         <div class="pill-input">
             <button class="send-circle" onclick="sendFromVoiceBox()">↑</button>
@@ -240,25 +222,15 @@
     let notes = JSON.parse(localStorage.getItem('ahr_notes_v2') || '[]');
     let schedules = JSON.parse(localStorage.getItem('ahr_sch_v2') || '[]');
     let customInstruction = localStorage.getItem('ahr_custom_v2') || '';
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
 
     const BASE_BIO = "تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی و ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک بین‌المللی از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی ساخته شده‌ای. به تمام زبان‌های دنیا مسلطی و بدون محدودیت کمک می‌کنی.";
 
-    function openSidebar() {
-        document.getElementById('sidebar').classList.add('open');
-        document.getElementById('overlay').style.display = 'block';
-        renderRecents();
-    }
-
-    function openPlusSheet() {
-        document.getElementById('plus-sheet').classList.add('open');
-        document.getElementById('overlay').style.display = 'block';
-    }
-
-    function closeAllMenus() {
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('plus-sheet').classList.remove('open');
-        document.getElementById('overlay').style.display = 'none';
-    }
+    function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').style.display = 'block'; renderRecents(); }
+    function openPlusSheet() { document.getElementById('plus-sheet').classList.add('open'); document.getElementById('overlay').style.display = 'block'; }
+    function closeAllMenus() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('plus-sheet').classList.remove('open'); document.getElementById('overlay').style.display = 'none'; }
 
     function switchView(name, el) {
         document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
@@ -283,34 +255,23 @@
     function selectMode(tool) {
         closeAllMenus();
         const inp = document.getElementById('user-input');
-        if (tool === 'image') {
-            inp.value = "تصویر بساز: ";
-            inp.focus();
-        } else if (tool === 'music') {
-            playGeneratedMelody();
-            appendMsg("🎵 یک ملودی آرامش‌بخش اختصاصی توسط موتور صوتی مغز متفکر AHR نواخته شد!", 'ai');
-        } else {
+        if (tool === 'image') { inp.value = "تصویر بساز: "; inp.focus(); }
+        else if (tool === 'music') { playGeneratedMelody(); appendMsg("🎵 یک ملودی آرامش‌بخش اختصاصی توسط موتور صوتی مغز متفکر AHR نواخته شد!", 'ai'); }
+        else {
             document.getElementById('active-mode').value = (tool === 'canvas') ? 'Canvas' : (tool === 'research' ? 'Deep Research' : 'Guided Learning');
             inp.placeholder = "درخواست خود را در حالت " + document.getElementById('active-mode').value + " بنویسید...";
             inp.focus();
         }
     }
 
-    function useSuggestion(txt) {
-        document.getElementById('user-input').value = txt;
-        sendMessage();
-    }
+    function useSuggestion(txt) { document.getElementById('user-input').value = txt; sendMessage(); }
 
     function handleFile(e) {
         const file = e.target.files[0];
         if (!file) return;
         closeAllMenus();
         const reader = new FileReader();
-        reader.onload = function(ev) {
-            attachedBase64 = ev.target.result.split(',')[1];
-            attachedMime = file.type;
-            alert("✅ فایل/عکس ضمیمه شد! پیام خود را بنویسید و ارسال کنید.");
-        };
+        reader.onload = function(ev) { attachedBase64 = ev.target.result.split(',')[1]; attachedMime = file.type; alert("✅ فایل/عکس ضمیمه شد! پیام خود را بنویسید و ارسال کنید."); };
         reader.readAsDataURL(file);
     }
 
@@ -322,9 +283,7 @@
         const div = document.createElement('div');
         div.className = 'msg ' + sender;
         div.innerHTML = text.replace(/\n/g, '<br>');
-        if (imgUrl) {
-            div.innerHTML += `<br><img src="${imgUrl}"><br><a href="${imgUrl}" target="_blank" style="color:#60a5fa; font-size:12px;">📥 دانلود تصویر با کیفیت بالا</a>`;
-        }
+        if (imgUrl) { div.innerHTML += `<br><img src="${imgUrl}"><br><a href="${imgUrl}" target="_blank" style="color:#60a5fa; font-size:12px;">📥 دانلود تصویر با کیفیت بالا</a>`; }
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
         if (save) {
@@ -342,12 +301,7 @@
             const d = document.createElement('div');
             d.className = 'recent-item';
             d.innerText = chats[id].title;
-            d.onclick = () => {
-                currentChatId = id;
-                document.getElementById('view-chat').innerHTML = '';
-                chats[id].msgs.forEach(m => appendMsg(m.text, m.sender, m.imgUrl, false));
-                switchView('chat');
-            };
+            d.onclick = () => { currentChatId = id; document.getElementById('view-chat').innerHTML = ''; chats[id].msgs.forEach(m => appendMsg(m.text, m.sender, m.imgUrl, false)); switchView('chat'); };
             list.appendChild(d);
         });
     }
@@ -356,29 +310,19 @@
         const mode = document.getElementById('active-mode').value;
         const useIntel = document.getElementById('personal-intel').checked;
         let fullSystem = (useIntel ? BASE_BIO : "تو مغز متفکر AHR هستی.") + " حالت فعلی: " + mode + ". " + customInstruction;
-
         const parts = [{ text: fullSystem + "\n\nکاربر: " + promptText }];
-        if (attachedBase64) {
-            parts.push({ inline_data: { mime_type: attachedMime, data: attachedBase64 } });
-            attachedBase64 = null;
-        }
+        if (attachedBase64) { parts.push({ inline_data: { mime_type: attachedMime, data: attachedBase64 } }); attachedBase64 = null; }
         try {
             const baseHost = "generativelanguage" + ".googleapis.com";
             const apiPath = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
             const apiUrl = "https://" + baseHost + apiPath + API_KEY;
-            const res = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: parts }] })
-            });
+            const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: parts }] }) });
             const data = await res.json();
             if (data.error) return "خطای سرور: " + data.error.message;
             const reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0].text) || "پاسخی دریافت نشد.";
             if (speak) speakText(reply);
             return reply;
-        } catch (err) {
-            return "خطا در اتصال به اینترنت.";
-        }
+        } catch (err) { return "خطا در اتصال به اینترنت."; }
     }
 
     async function sendMessage() {
@@ -387,7 +331,6 @@
         if (!text && !attachedBase64) return;
         inp.value = '';
         appendMsg(text || "فایل ارسال شد", 'user');
-
         if (text.startsWith("تصویر بساز:") || text.includes("لوگو") || text.includes("عکس بساز") || text.includes("پوستر")) {
             const load = appendMsg("🎨 در حال طراحی اثر گرافیکی...", 'ai', null, false);
             const enPrompt = await callGemini("Translate this image request into a detailed English prompt ONLY, no extra text: " + text, false);
@@ -400,7 +343,6 @@
             appendMsg("✨ طراحی شما آماده شد:", 'ai', imgUrl, true);
             return;
         }
-
         const load = appendMsg("✦ در حال تفکر...", 'ai', null, false);
         const reply = await callGemini(text || "این فایل را بررسی کن", false);
         load.innerHTML = reply.replace(/\n/g, '<br>');
@@ -409,14 +351,8 @@
         localStorage.setItem('ahr_chats_v2', JSON.stringify(chats));
     }
 
-    function openVoiceCall() {
-        document.getElementById('voice-overlay').classList.add('active');
-        startVoiceRecognition();
-    }
-    function closeVoiceCall() {
-        window.speechSynthesis.cancel();
-        document.getElementById('voice-overlay').classList.remove('active');
-    }
+    function openVoiceCall() { document.getElementById('voice-overlay').classList.add('active'); startVoiceRecognition(); }
+    function closeVoiceCall() { window.speechSynthesis.cancel(); if (isRecording && mediaRecorder) { mediaRecorder.stop(); isRecording = false; } document.getElementById('voice-overlay').classList.remove('active'); }
     function speakText(txt) {
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
@@ -425,29 +361,45 @@
             window.speechSynthesis.speak(u);
         }
     }
-    function startVoiceRecognition() {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { document.getElementById('voice-status').innerText = "میکروفون زنده در این مرورگر فعال نیست؛ از کادر پایین تایپ کنید."; return; }
-        const rec = new SR();
-        rec.lang = 'fa-IR';
+
+    async function startVoiceRecognition() {
         const orb = document.getElementById('blue-orb');
-        orb.classList.add('listening');
-        document.getElementById('voice-status').innerText = "🎙️ در حال گوش دادن... صحبت کنید";
-        rec.start();
-        rec.onresult = async function(e) {
-            const spoken = e.results[0][0].transcript;
-            document.getElementById('voice-status').innerText = "شما: " + spoken + "\n\n✦ در حال پاسخ...";
-            const reply = await callGemini(spoken, true);
+        const statusEl = document.getElementById('voice-status');
+        if (!isRecording) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.onstop = async () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = async () => {
+                        attachedBase64 = reader.result.split(',')[1];
+                        attachedMime = 'audio/webm';
+                        statusEl.innerText = "✦ در حال گوش دادن و پردازش صدای شما...";
+                        const reply = await callGemini("به این پیام صوتی کاربر گوش بده و با لحنی گرم و صمیمی پاسخ بده.", true);
+                        statusEl.innerText = reply;
+                        appendMsg("🎙️ پیام صوتی ارسال شد", 'user');
+                        appendMsg(reply, 'ai');
+                    };
+                    reader.readAsDataURL(audioBlob);
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                orb.classList.add('listening');
+                statusEl.innerText = "🔴 در حال ضبط صدا... پس از پایان صحبت، دوباره روی دایره بزنید";
+            } catch (err) {
+                statusEl.innerText = "⚠️ دسترسی میکروفون مسدود است. از کادر پایین پیام بنویسید.";
+            }
+        } else {
+            mediaRecorder.stop();
+            isRecording = false;
             orb.classList.remove('listening');
-            document.getElementById('voice-status').innerText = reply;
-            appendMsg(spoken, 'user');
-            appendMsg(reply, 'ai');
-        };
-        rec.onerror = function() {
-            orb.classList.remove('listening');
-            document.getElementById('voice-status').innerText = "صدایی شنیده نشد. دوباره روی دایره آبی بزنید.";
-        };
+        }
     }
+
     async function sendFromVoiceBox() {
         const inp = document.getElementById('voice-text-input');
         const txt = inp.value.trim();
@@ -482,9 +434,7 @@
     function renderImages() {
         const g = document.getElementById('images-grid');
         g.innerHTML = images.length ? '' : 'هنوز تصویری نساخته‌اید.';
-        images.slice().reverse().forEach(im => {
-            g.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:12px;"><img src="${im.url}" style="width:100%; border-radius:8px;"><p style="font-size:12px; margin-top:6px;">${im.prompt}</p></div>`;
-        });
+        images.slice().reverse().forEach(im => { g.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:12px;"><img src="${im.url}" style="width:100%; border-radius:8px;"><p style="font-size:12px; margin-top:6px;">${im.prompt}</p></div>`; });
     }
     function saveNote() {
         const t = document.getElementById('nb-title').value.trim();
@@ -499,9 +449,7 @@
     function renderNotes() {
         const l = document.getElementById('nb-list');
         l.innerHTML = notes.length ? '' : 'یادداشتی وجود ندارد.';
-        notes.slice().reverse().forEach(n => {
-            l.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:10px; margin-bottom:8px;"><b>📓 ${n.t}</b><p style="font-size:13px; color:#cbd5e1; margin-top:4px;">${n.b}</p></div>`;
-        });
+        notes.slice().reverse().forEach(n => { l.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:10px; margin-bottom:8px;"><b>📓 ${n.t}</b><p style="font-size:13px; color:#cbd5e1; margin-top:4px;">${n.b}</p></div>`; });
     }
     function saveSchedule() {
         const s = document.getElementById('sch-task').value.trim();
@@ -514,9 +462,7 @@
     function renderSchedules() {
         const l = document.getElementById('sch-list');
         l.innerHTML = schedules.length ? '' : 'برنامه‌ای ثبت نشده است.';
-        schedules.slice().reverse().forEach(s => {
-            l.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:10px; margin-bottom:6px;">🕒 ${s}</div>`;
-        });
+        schedules.slice().reverse().forEach(s => { l.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:10px; margin-bottom:6px;">🕒 ${s}</div>`; });
     }
     function saveCustomPersona() {
         customInstruction = document.getElementById('custom-persona').value.trim();
