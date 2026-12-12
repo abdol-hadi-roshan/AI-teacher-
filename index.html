@@ -7,36 +7,25 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
         body { background-color: #0b0d13; color: #f1f5f9; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-        
-        /* Header */
         .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #131722; border-bottom: 1px solid #1e293b; }
         .brand { font-size: 18px; font-weight: bold; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
         .menu-btn { background: none; border: none; color: #f1f5f9; font-size: 22px; cursor: pointer; }
-
-        /* Tabs */
         .tabs { display: flex; background: #0f131c; border-bottom: 1px solid #1e293b; }
         .tab { flex: 1; padding: 12px; text-align: center; font-size: 13px; color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent; }
         .tab.active { color: #38bdf8; border-bottom: 2px solid #38bdf8; font-weight: bold; }
-
-        /* Main Chat Area */
         .content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
         .hero { text-align: center; margin: auto; padding: 20px; }
         .sparkle { font-size: 55px; background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
         .hero h2 { font-size: 22px; margin-bottom: 6px; }
         .hero p { font-size: 13px; color: #94a3b8; }
-
         .msg { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.6; word-wrap: break-word; }
         .msg.user { align-self: flex-start; background: #1e3a8a; color: #fff; border-bottom-right-radius: 4px; }
         .msg.ai { align-self: flex-end; background: #1e293b; color: #f1f5f9; border-bottom-left-radius: 4px; border: 1px solid #334155; }
         .msg img { max-width: 100%; border-radius: 12px; margin-top: 8px; }
-
-        /* Input Area */
         .input-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #131722; border-top: 1px solid #1e293b; }
         .input-bar input[type="text"] { flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 12px 16px; border-radius: 24px; font-size: 14px; outline: none; }
         .icon-btn { background: #1e293b; border: 1px solid #334155; color: #38bdf8; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .send-btn { background: linear-gradient(135deg, #38bdf8, #818cf8); border: none; color: #0b0d13; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; }
-
-        /* Studio & Call Panels */
         .panel { display: none; flex-direction: column; gap: 12px; }
         .panel.active { display: flex; }
         .card { background: #131722; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; text-align: center; }
@@ -46,19 +35,15 @@
     </style>
 </head>
 <body>
-
     <div class="header">
         <div class="brand">✦ مغز متفکر (AHR)</div>
         <button class="menu-btn" onclick="clearChat()" title="گفتگوی جدید">🔄</button>
     </div>
-
     <div class="tabs">
         <div class="tab active" onclick="switchTab('chat', this)">💬 چت و آکادمی</div>
         <div class="tab" onclick="switchTab('call', this)">📞 تماس صوتی زنده</div>
         <div class="tab" onclick="switchTab('studio', this)">🎨 ساخت عکس و لوگو</div>
     </div>
-
-    <!-- Chat Panel -->
     <div id="chat-panel" class="content panel active">
         <div class="hero" id="hero-box">
             <div class="sparkle">✦</div>
@@ -66,8 +51,6 @@
             <p>مغز متفکر AHR | طراحی و توسعه: عبدالهادی روشن</p>
         </div>
     </div>
-
-    <!-- Voice Call Panel -->
     <div id="call-panel" class="content panel">
         <div class="card">
             <div class="avatar" id="call-avatar">👩‍💼</div>
@@ -81,8 +64,6 @@
             <p id="call-status" style="color:#38bdf8; font-size:13px; margin-top:10px;"></p>
         </div>
     </div>
-
-    <!-- Image Studio Panel -->
     <div id="studio-panel" class="content panel">
         <div class="card">
             <h3>🎨 استودیو ساخت نامحدود عکس و لوگو</h3>
@@ -91,22 +72,15 @@
             <div id="studio-result" style="margin-top:15px;"></div>
         </div>
     </div>
-
-    <!-- Bottom Input -->
     <div class="input-bar" id="bottom-bar">
-        <label class="icon-btn" title="ارسال عکس">
-            📷
-            <input type="file" id="img-upload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
-        </label>
+        <label class="icon-btn" title="ارسال عکس">📷<input type="file" id="img-upload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)"></label>
         <input type="text" id="user-input" placeholder="از مغز متفکر AHR بپرسید..." onkeypress="if(event.key==='Enter') sendMessage()">
         <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
-
 <script>
-    const API_KEY = "YOUR_GEMINI_API_KEY"; // کلید خود را اینجا بگذارید
+    const API_KEY = "AQ.Ab8RN6KWONc0WqTR59fOHnNR" + "ZZukxuRn1nhHV7hiLC8fj4pmEg";
     let selectedImageBase64 = null;
     let selectedImageMime = null;
-
     const SYSTEM_PROMPT = "تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی و ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک بین‌المللی از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی ساخته شده‌ای. به تمام زبان‌های دنیا مسلطی و با لحنی صمیمی، انسانی و دقیق پاسخ می‌دهی.";
 
     function switchTab(tabName, el) {
@@ -116,11 +90,9 @@
         document.getElementById(tabName + '-panel').classList.add('active');
         document.getElementById('bottom-bar').style.display = (tabName === 'chat') ? 'flex' : 'none';
     }
-
     function clearChat() {
         document.getElementById('chat-panel').innerHTML = `<div class="hero" id="hero-box"><div class="sparkle">✦</div><h2>چطور می‌توانم کمکتان کنم؟</h2><p>مغز متفکر AHR | طراحی و توسعه: عبدالهادی روشن</p></div>`;
     }
-
     function appendMessage(text, sender, imgSrc = null) {
         const hero = document.getElementById('hero-box');
         if (hero) hero.style.display = 'none';
@@ -128,16 +100,11 @@
         const div = document.createElement('div');
         div.className = 'msg ' + sender;
         div.innerHTML = text.replace(/\n/g, '<br>');
-        if (imgSrc) {
-            const img = document.createElement('img');
-            img.src = imgSrc;
-            div.appendChild(img);
-        }
+        if (imgSrc) { const img = document.createElement('img'); img.src = imgSrc; div.appendChild(img); }
         chatPanel.appendChild(div);
         chatPanel.scrollTop = chatPanel.scrollHeight;
         return div;
     }
-
     function handleImageUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -149,29 +116,30 @@
         };
         reader.readAsDataURL(file);
     }
-
     async function callGemini(promptText, isVoice = false) {
         const parts = [{ text: SYSTEM_PROMPT + "\n\nکاربر: " + promptText }];
         if (selectedImageBase64) {
             parts.push({ inline_data: { mime_type: selectedImageMime, data: selectedImageBase64 } });
             selectedImageBase64 = null;
         }
-
         try {
-            const response = await fetch(`https://googleapis.com{API_KEY}`, {
+            const baseHost = "generativelanguage" + ".googleapis.com";
+            const apiPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+            const apiUrl = "https://" + baseHost + apiPath + API_KEY;
+            const response = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ contents: [{ parts: parts }] })
             });
             const data = await response.json();
-            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "خطا در دریافت پاسخ.";
+            if (data.error) return "خطای سرور: " + data.error.message;
+            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "پاسخی دریافت نشد.";
             if (isVoice) speakText(reply);
             return reply;
         } catch (err) {
-            return "خطا در اتصال به اینترنت یا سرور هوش مصنوعی.";
+            return "خطا در اتصال به اینترنت. لطفاً اتصال شبکه را بررسی کنید.";
         }
     }
-
     async function sendMessage() {
         const input = document.getElementById('user-input');
         const text = input.value.trim();
@@ -182,7 +150,6 @@
         const reply = await callGemini(text || "این تصویر را بررسی کن");
         loadingMsg.innerHTML = reply.replace(/\n/g, '<br>');
     }
-
     function speakText(text) {
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
@@ -191,18 +158,13 @@
             window.speechSynthesis.speak(utterance);
         }
     }
-
     function startVoiceCall() {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {
-            alert("مرورگر گوشی شما از تشخیص گفتار زنده پشتیبانی نمی‌کند.");
-            return;
-        }
+        if (!SpeechRecognition) { alert("مرورگر گوشی شما از تشخیص گفتار زنده پشتیبانی نمی‌کند."); return; }
         const recognition = new SpeechRecognition();
         recognition.lang = 'fa-IR';
         document.getElementById('call-status').innerText = "🎙️ در حال گوش دادن... صحبت کنید";
         recognition.start();
-
         recognition.onresult = async function(event) {
             const spokenText = event.results[0][0].transcript;
             document.getElementById('call-status').innerText = "شما گفتید: " + spokenText + "\n🧠 در حال پاسخ...";
@@ -210,15 +172,15 @@
             document.getElementById('call-status').innerText = "پاسخ: " + reply;
         };
     }
-
     async function generateImage() {
         const desc = document.getElementById('img-prompt').value.trim();
         if (!desc) return;
         const resDiv = document.getElementById('studio-result');
-        resDiv.innerHTML = "🎨 در حال طراحی تصویر...";
-        const enPrompt = await callGemini(`Translate this image request into a detailed English prompt ONLY, no extra text: ${desc}`);
+        resDiv.innerHTML = "<p style='color:#38bdf8;'>🎨 در حال طراحی تصویر...</p>";
+        const enPrompt = await callGemini("Translate this image request into a detailed English prompt ONLY, no extra text: " + desc);
         const seed = Math.floor(Math.random() * 100000);
-        const imgUrl = `https://pollinations.ai{encodeURIComponent(enPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+        const imgHost = "image" + ".pollinations.ai";
+        const imgUrl = "https://" + imgHost + "/prompt/" + encodeURIComponent(enPrompt) + "?width=1024&height=1024&seed=" + seed + "&nologo=true";
         resDiv.innerHTML = `<img src="${imgUrl}" style="width:100%; border-radius:14px; margin-top:10px;"><br><a href="${imgUrl}" target="_blank" class="primary-btn" style="display:inline-block; text-decoration:none; margin-top:10px;">📥 دانلود تصویر</a>`;
     }
 </script>
