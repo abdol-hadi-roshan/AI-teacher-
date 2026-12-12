@@ -6,443 +6,522 @@
     <title>مغز متفکر AHR</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
-        body { background-color: #ffffff; color: #0f172a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-        
+        body {
+            background-color: #07080c;
+            background-image: radial-gradient(circle at bottom center, rgba(29, 78, 216, 0.32) 0%, #07080c 65%);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
         /* Top Bar */
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #ffffff; z-index: 10; }
-        .circle-btn { width: 40px; height: 40px; border-radius: 50%; background: #f1f5f9; border: none; color: #0f172a; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .plus-pill { background: #f1f5f9; color: #4f46e5; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; z-index: 10; }
+        .top-btn { background: none; border: none; color: #e2e8f0; font-size: 20px; cursor: pointer; padding: 6px; }
+        .model-select { background: transparent; border: none; color: #e2e8f0; font-size: 15px; font-weight: bold; outline: none; }
+        .upgrade-pill { background: #1e293b; color: #93c5fd; border: 1px solid #334155; padding: 6px 14px; border-radius: 18px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .avatar-badge { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #d97706, #78350f); color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
 
-        /* Sidebar Drawer */
-        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; z-index: 99; }
-        .sidebar { position: fixed; top: 0; right: -290px; width: 280px; height: 100%; background: #f8fafc; border-left: 1px solid #e2e8f0; transition: 0.3s; z-index: 100; display: flex; flex-direction: column; padding: 16px; }
+        /* Sidebar Drawer (Screenshot 2) */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: none; z-index: 90; }
+        .sidebar { position: fixed; top: 0; right: -295px; width: 285px; height: 100%; background: #0d0f14; border-left: 1px solid #1e293b; transition: 0.3s; z-index: 100; display: flex; flex-direction: column; padding: 16px; }
         .sidebar.open { right: 0; }
-        .search-box { width: 100%; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; padding: 10px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 14px; outline: none; }
-        .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; color: #334155; font-size: 14px; cursor: pointer; margin-bottom: 4px; }
-        .nav-item:hover, .nav-item.active { background: #e2e8f0; color: #0f172a; font-weight: bold; }
-        .recents-title { font-size: 12px; color: #64748b; margin: 14px 8px 6px 8px; }
+        .new-chat-pill { background: #181b24; color: #f8fafc; border: none; padding: 12px 16px; border-radius: 24px; font-size: 14px; text-align: right; cursor: pointer; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; color: #cbd5e1; font-size: 14px; cursor: pointer; }
+        .nav-item:hover, .nav-item.active { background: #181b24; color: #ffffff; }
+        .sec-label { font-size: 12px; color: #64748b; margin: 14px 10px 6px 10px; }
         .recents-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-        .recent-chat { padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #475569; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .recent-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #94a3b8; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Bottom Plus Sheet (Screenshot 3) */
+        .plus-sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: #13161f; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 16px 18px 24px 18px; transition: 0.3s; z-index: 110; border-top: 1px solid #1e293b; max-height: 82vh; overflow-y: auto; }
+        .plus-sheet.open { bottom: 0; }
+        .sheet-handle { width: 40px; height: 4px; background: #334155; border-radius: 4px; margin: 0 auto 16px auto; }
+        .top-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+        .tile-box { background: #1c202c; border-radius: 16px; padding: 16px 8px; text-align: center; color: #e2e8f0; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .tool-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 6px; cursor: pointer; border-radius: 12px; }
+        .tool-row:hover { background: #1c202c; }
+        .tool-info { display: flex; align-items: center; gap: 14px; }
+        .tool-title { font-size: 14px; color: #f1f5f9; }
+        .tool-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
         /* Main Views */
         .view { flex: 1; overflow-y: auto; padding: 16px; display: none; flex-direction: column; gap: 12px; }
         .view.active { display: flex; }
 
+        /* Hero Center (Screenshot 1) */
+        .hero { margin: auto; text-align: center; padding: 20px; }
+        .four-star { font-size: 54px; background: linear-gradient(135deg, #3b82f6, #10b981, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; margin-bottom: 10px; }
+        .hero h1 { font-size: 24px; font-weight: normal; color: #e2e8f0; }
+
         /* Messages */
         .msg { max-width: 85%; padding: 12px 16px; border-radius: 20px; font-size: 14px; line-height: 1.6; word-wrap: break-word; }
-        .msg.user { align-self: flex-start; background: #f1f5f9; color: #0f172a; border-bottom-right-radius: 4px; }
-        .msg.ai { align-self: flex-end; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
+        .msg.user { align-self: flex-start; background: #1e293b; color: #fff; border-bottom-right-radius: 4px; }
+        .msg.ai { align-self: flex-end; background: #11141d; color: #f1f5f9; border: 1px solid #1e293b; border-bottom-left-radius: 4px; }
         .msg img { max-width: 100%; border-radius: 12px; margin-top: 8px; }
 
-        /* Quick Action Suggestions (Like Screenshot 1) */
-        .suggestions { padding: 0 18px 8px 18px; display: flex; flex-direction: column; gap: 12px; }
-        .sug-item { display: flex; align-items: center; gap: 12px; color: #475569; font-size: 14px; cursor: pointer; padding: 4px 0; }
-        .sug-item:hover { color: #0f172a; }
+        /* Bottom Suggestions & Pill Input */
+        .suggestions { padding: 0 20px 10px 20px; display: flex; flex-direction: column; gap: 12px; }
+        .sug-row { display: flex; align-items: center; gap: 12px; color: #cbd5e1; font-size: 13px; cursor: pointer; }
+        .bottom-area { padding: 8px 14px 16px 14px; }
+        .pill-input { display: flex; align-items: center; gap: 8px; background: #161923; border: 1px solid #262b38; padding: 6px 10px; border-radius: 28px; }
+        .pill-input input { flex: 1; background: transparent; border: none; color: #f8fafc; font-size: 14px; padding: 8px; outline: none; }
+        .p-icon { background: none; border: none; color: #cbd5e1; font-size: 19px; cursor: pointer; padding: 6px; }
+        .send-circle { width: 36px; height: 36px; border-radius: 50%; background: #262b38; color: #f8fafc; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-        /* Bottom Pill Input Bar */
-        .bottom-wrapper { padding: 8px 14px 16px 14px; background: #ffffff; }
-        .pill-bar { display: flex; align-items: center; gap: 8px; background: #f1f5f9; padding: 6px 10px; border-radius: 28px; }
-        .pill-bar input[type="text"] { flex: 1; background: transparent; border: none; color: #0f172a; padding: 8px; font-size: 14px; outline: none; }
-        .bar-icon { background: none; border: none; color: #475569; font-size: 19px; cursor: pointer; padding: 6px; display: flex; align-items: center; }
-        .voice-orb-btn { width: 38px; height: 38px; border-radius: 50%; background: #4f46e5; border: none; color: #ffffff; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-        /* Fullscreen Blue Orb Voice Call Overlay (Like Screenshot 2) */
-        .voice-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ffffff; z-index: 200; display: none; flex-direction: column; justify-content: space-between; padding: 16px; }
+        /* Voice Orb Overlay */
+        .voice-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #07080c; z-index: 200; display: none; flex-direction: column; justify-content: space-between; padding: 16px; }
         .voice-overlay.active { display: flex; }
-        .orb-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-        .blue-orb { width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #818cf8, #4f46e5); box-shadow: 0 10px 30px rgba(79, 70, 229, 0.35); transition: 0.3s; }
-        .blue-orb.listening { animation: orbPulse 1.4s infinite; }
-        @keyframes orbPulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.6); }
-            70% { transform: scale(1.12); box-shadow: 0 0 0 28px rgba(79, 70, 229, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
-        }
-        .close-orb-btn { width: 42px; height: 42px; border-radius: 50%; background: #0f172a; color: #ffffff; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .blue-orb { width: 115px; height: 115px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb); box-shadow: 0 0 40px rgba(37, 99, 235, 0.5); margin: auto; }
+        .blue-orb.listening { animation: pulse 1.4s infinite; }
+        @keyframes pulse { 0% { transform: scale(0.95); } 50% { transform: scale(1.12); } 100% { transform: scale(0.95); } }
 
         /* Cards */
-        .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; text-align: center; }
-        select, textarea, input.field { width: 100%; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; padding: 11px; border-radius: 12px; font-size: 14px; margin-top: 8px; outline: none; }
-        .primary-btn { background: #4f46e5; color: #ffffff; border: none; padding: 13px; border-radius: 14px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; margin-top: 10px; }
+        .card { background: #13161f; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; }
+        input.field, textarea.field, select.field { width: 100%; background: #1c202c; border: 1px solid #334155; color: #fff; padding: 11px; border-radius: 12px; font-size: 14px; margin-top: 8px; outline: none; }
+        .action-btn { background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: bold; width: 100%; margin-top: 10px; cursor: pointer; }
     </style>
 </head>
 <body>
 
-    <!-- Sidebar Menu -->
-    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div class="overlay" id="overlay" onclick="closeAllMenus()"></div>
+
+    <!-- Left Sidebar Menu (Screenshot 2) -->
     <div class="sidebar" id="sidebar">
-        <input type="text" class="search-box" id="search-input" placeholder="🔍 جستجو در گفتگوها..." onkeyup="filterRecents()">
-        <div class="nav-item active" onclick="openView('chat', this)">💬 گفتگوی جدید</div>
-        <div class="nav-item" onclick="openView('library', this)">🖼️ گالری تصاویر (Library)</div>
-        <div class="nav-item" onclick="openView('projects', this)">📁 پروژه‌ها (Projects)</div>
-        <div class="nav-item" onclick="openView('plugins', this)">🧩 پلاگین‌ها و آکادمی زبان</div>
-        <div class="recents-title">گفتگوهای اخیر (Recents)</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <span style="font-weight:bold; font-size:16px;">مغز متفکر AHR</span>
+            <button class="top-btn" onclick="closeAllMenus()">✕</button>
+        </div>
+        <button class="new-chat-pill" onclick="startNewChat()">✏️ گفتگوی جدید (New chat)</button>
+        <div class="nav-item active" onclick="switchView('chat', this)">💬 گفتگو (Chat)</div>
+        <div class="nav-item" onclick="switchView('images', this)">🖼️ تصاویر ساخته‌شده (Images)</div>
+        <div class="nav-item" onclick="switchView('notebooks', this)">📓 دفترچه یادداشت (Notebooks)</div>
+        <div class="nav-item" onclick="switchView('scheduled', this)">🕒 برنامه‌ریزی (Scheduled)</div>
+        <div class="nav-item" onclick="switchView('customise', this)">⚙️ شخصی‌سازی (Customise)</div>
+        <div class="sec-label">گفتگوهای اخیر (Recents)</div>
         <div class="recents-list" id="recents-list"></div>
-        <div style="border-top:1px solid #e2e8f0; padding-top:10px; font-size:12px; color:#64748b; text-align:center;">
-            طراحی و توسعه: <b style="color:#4f46e5;">AHR (عبدالهادی روشن)</b>
+        <div style="border-top:1px solid #1e293b; padding-top:10px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:#94a3b8;">AHR | عبدالهادی روشن</span>
+            <span class="upgrade-pill">نسخه کامل</span>
         </div>
     </div>
 
-    <!-- Top Navigation -->
+    <!-- Bottom Plus Tools Sheet (Screenshot 3) -->
+    <div class="plus-sheet" id="plus-sheet">
+        <div class="sheet-handle"></div>
+        <div class="top-tiles">
+            <label class="tile-box">🖼️<span>Photos</span><input type="file" accept="image/*" style="display:none;" onchange="handleFile(event)"></label>
+            <label class="tile-box">📷<span>Camera</span><input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFile(event)"></label>
+            <label class="tile-box">📎<span>Files</span><input type="file" style="display:none;" onchange="handleFile(event)"></label>
+        </div>
+        <div class="tool-row" onclick="selectMode('image')">
+            <div class="tool-info"><span>🎨</span><div><div class="tool-title">Create images</div><div class="tool-sub">ساخت نامحدود عکس، لوگو و پوستر</div></div></div>
+        </div>
+        <div class="tool-row" onclick="selectMode('music')">
+            <div class="tool-info"><span>🎵</span><div><div class="tool-title">Create music</div><div class="tool-sub">ساخت ملودی و ترک صوتی هوشمند</div></div></div>
+        </div>
+        <div class="tool-row" onclick="selectMode('canvas')">
+            <div class="tool-info"><span>📝</span><div><div class="tool-title">Canvas</div><div class="tool-sub">برنامه‌نویسی، مقاله‌نویس و اسلاید</div></div></div>
+        </div>
+        <div class="tool-row" onclick="selectMode('research')">
+            <div class="tool-info"><span>🌐</span><div><div class="tool-title">Deep Research</div><div class="tool-sub">تحقیق جامع و گزارش‌های دقیق</div></div></div>
+        </div>
+        <div class="tool-row" onclick="selectMode('learning')">
+            <div class="tool-info"><span>📖</span><div><div class="tool-title">Guided Learning</div><div class="tool-sub">آموزش گام‌به‌گام تمام زبان‌ها و دروس</div></div></div>
+        </div>
+        <div class="tool-row">
+            <div class="tool-info"><span>🧠</span><div><div class="tool-title">Personal Intelligence</div><div class="tool-sub">حافظه هوشمند و شخصی‌سازی پاسخ‌ها</div></div></div>
+            <input type="checkbox" id="personal-intel" checked style="width:20px; height:20px; accent-color:#3b82f6;">
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
     <div class="header">
-        <button class="circle-btn" onclick="startNewChat()" title="چت جدید">💭</button>
-        <button class="plus-pill" onclick="alert('🧠 مغز متفکر AHR | نسخه پیشرفته فعال است')">✦ مغز متفکر AHR</button>
-        <button class="circle-btn" onclick="toggleSidebar()" title="منو">＝</button>
+        <div class="avatar-badge">AHR</div>
+        <button class="upgrade-pill" onclick="openVoiceCall()">🎙️ تماس زنده</button>
+        <select class="model-select" id="active-mode">
+            <option value="Auto">AHR Auto ▾</option>
+            <option value="Canvas">Canvas (کدنویسی)</option>
+            <option value="Deep Research">Deep Research</option>
+            <option value="Guided Learning">آموزش تمام زبان‌ها</option>
+        </select>
+        <button class="top-btn" onclick="openSidebar()">＝</button>
     </div>
 
     <!-- 1. Chat View -->
-    <div id="view-chat" class="view active"></div>
-
-    <!-- 2. Library View -->
-    <div id="view-library" class="view">
-        <div class="card">
-            <h3>🖼️ گالری تصاویر ساخته‌شده (Library)</h3>
-            <div id="library-grid" style="margin-top:15px; display:flex; flex-direction:column; gap:15px;"></div>
+    <div id="view-chat" class="view active">
+        <div class="hero" id="hero-box">
+            <div class="four-star">✦</div>
+            <h1>Ready when you are</h1>
+            <p style="color:#64748b; font-size:12px; margin-top:6px;">مغز متفکر AHR | عبدالهادی روشن</p>
         </div>
     </div>
 
-    <!-- 3. Projects View -->
-    <div id="view-projects" class="view">
+    <!-- 2. Images Gallery View -->
+    <div id="view-images" class="view">
         <div class="card">
-            <h3>📁 پروژه‌های من (Projects)</h3>
-            <input type="text" id="proj-title" class="field" placeholder="عنوان پروژه...">
-            <textarea id="proj-desc" rows="3" placeholder="توضیحات یا کدها..."></textarea>
-            <button class="primary-btn" onclick="saveProject()">💾 ذخیره پروژه</button>
-            <div id="projects-list" style="margin-top:15px; text-align:right;"></div>
+            <h3>🖼️ گالری تصاویر و لوگوهای ساخته‌شده</h3>
+            <div id="images-grid" style="margin-top:14px; display:flex; flex-direction:column; gap:14px;"></div>
         </div>
     </div>
 
-    <!-- 4. Plugins View -->
-    <div id="view-plugins" class="view">
+    <!-- 3. Notebooks View -->
+    <div id="view-notebooks" class="view">
         <div class="card">
-            <h3>🎨 ساخت نامحدود عکس و استیکر</h3>
-            <textarea id="img-prompt" rows="2" placeholder="توضیح دهید چه عکسی یا لوگویی بسازم..."></textarea>
-            <button class="primary-btn" onclick="generateImageFromStudio()">✨ ساخت تصویر</button>
-            <div id="studio-result" style="margin-top:12px;"></div>
-        </div>
-        <div class="card">
-            <h3>🌍 آکادمی تمام زبان‌های دنیا</h3>
-            <select id="plugin-lang">
-                <option value="انگلیسی">آموزش زبان انگلیسی</option>
-                <option value="ترکی">آموزش زبان ترکی</option>
-                <option value="روسی">آموزش زبان روسی</option>
-                <option value="چینی">آموزش زبان چینی</option>
-                <option value="عربی">آموزش زبان عربی</option>
-                <option value="اسپانیایی">آموزش زبان اسپانیایی</option>
-                <option value="آلمانی">آموزش زبان آلمانی</option>
-            </select>
-            <button class="primary-btn" onclick="startLanguageLesson()">📚 شروع درس زبان</button>
+            <h3>📓 دفترچه یادداشت و پروژه‌ها</h3>
+            <input type="text" id="nb-title" class="field" placeholder="عنوان یادداشت...">
+            <textarea id="nb-body" class="field" rows="3" placeholder="متن یا کدهای خود را بنویسید..."></textarea>
+            <button class="action-btn" onclick="saveNote()">+ ذخیره در دفترچه</button>
+            <div id="nb-list" style="margin-top:14px;"></div>
         </div>
     </div>
 
-    <!-- Quick Suggestions (Shown when chat is empty) -->
-    <div class="suggestions" id="quick-suggestions">
-        <div class="sug-item" onclick="quickAction('image')">🖼️ <span>ساخت تصویر یا استیکر (Create an image)</span></div>
-        <div class="sug-item" onclick="quickAction('write')">✏️ <span>نوشتن یا ویرایش متن (Write or edit)</span></div>
-        <div class="sug-item" onclick="quickAction('search')">🌐 <span>جستجو و پرسش علمی (Search & Ask)</span></div>
+    <!-- 4. Scheduled View -->
+    <div id="view-scheduled" class="view">
+        <div class="card">
+            <h3>🕒 برنامه‌ریزی و یادآورهای هوشمند</h3>
+            <input type="text" id="sch-task" class="field" placeholder="مثلاً: تمرین مکالمه انگلیسی ساعت ۸ شب">
+            <button class="action-btn" onclick="saveSchedule()">+ افزودن به برنامه</button>
+            <div id="sch-list" style="margin-top:14px;"></div>
+        </div>
     </div>
 
-    <!-- Bottom Pill Bar -->
-    <div class="bottom-wrapper" id="bottom-bar">
-        <div class="pill-bar">
-            <button class="voice-orb-btn" onclick="openVoiceOverlay()" title="مکالمه صوتی زنده">ılılı</button>
-            <button class="bar-icon" onclick="dictateToInput()" title="تایپ صوتی">🎙️</button>
+    <!-- 5. Customise View -->
+    <div id="view-customise" class="view">
+        <div class="card">
+            <h3>⚙️ شخصی‌سازی رفتار هوش مصنوعی</h3>
+            <p style="font-size:12px; color:#94a3b8; margin-top:4px;">تعیین کنید هوش مصنوعی چطور با شما صحبت کند:</p>
+            <textarea id="custom-persona" class="field" rows="3" placeholder="مثلاً: همیشه با لحن دوستانه جواب بده و مثال‌های عملی بزن..."></textarea>
+            <button class="action-btn" onclick="saveCustomPersona()">💾 ذخیره تنظیمات</button>
+        </div>
+    </div>
+
+    <!-- Quick Suggestions -->
+    <div class="suggestions" id="suggestions-box">
+        <div class="sug-row" onclick="useSuggestion('تصویر بساز: یک لوگوی مدرن و لوکس برای برند AHR')">🎨 <span>ساخت لوگو، پوستر یا تصویر نامحدود</span></div>
+        <div class="sug-row" onclick="useSuggestion('آموزش زبان انگلیسی را از صفر و الفبا شروع کن')">📖 <span>آموزش گام‌به‌گام تمام زبان‌های دنیا</span></div>
+        <div class="sug-row" onclick="useSuggestion('یک برنامه حرفه‌ای با پایتون بنویس')">💻 <span>برنامه‌نویسی و تحقیق جامع (Canvas)</span></div>
+    </div>
+
+    <!-- Bottom Pill Input -->
+    <div class="bottom-area" id="bottom-area">
+        <div class="pill-input">
+            <button class="send-circle" onclick="sendMessage()">↑</button>
+            <button class="p-icon" onclick="openVoiceCall()" title="مکالمه صوتی">🎙️</button>
             <input type="text" id="user-input" placeholder="از مغز متفکر AHR بپرسید..." onkeypress="if(event.key==='Enter') sendMessage()">
-            <label class="bar-icon" title="ارسال عکس">＋<input type="file" id="img-upload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)"></label>
+            <button class="p-icon" onclick="openPlusSheet()" title="ابزارها">＋</button>
         </div>
     </div>
 
-    <!-- Fullscreen Blue Orb Voice Call Overlay -->
+    <!-- Voice Call Overlay -->
     <div class="voice-overlay" id="voice-overlay">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <button class="circle-btn" onclick="startLiveListening()" title="گوش دادن مجدد">🎙️</button>
-            <span style="font-size:13px; color:#64748b; font-weight:bold;">مکالمه صوتی زنده AHR</span>
-            <button class="circle-btn" onclick="closeVoiceOverlay(); toggleSidebar();">＝</button>
+        <div class="header">
+            <button class="top-btn" onclick="closeVoiceCall()">✕</button>
+            <span style="font-size:14px; color:#93c5fd; font-weight:bold;">مکالمه صوتی زنده AHR</span>
+            <button class="top-btn" onclick="startVoiceRecognition()">🎙️</button>
         </div>
-        <div class="orb-container">
-            <div class="blue-orb" id="blue-orb" onclick="startLiveListening()"></div>
-            <p id="orb-status" style="margin-top:24px; color:#475569; font-size:14px; max-width:85%; line-height:1.6;">روی دایره آبی بزنید و صحبت کنید...</p>
+        <div style="margin:auto; text-align:center; padding:20px;">
+            <div class="blue-orb" id="blue-orb" onclick="startVoiceRecognition()"></div>
+            <p id="voice-status" style="margin-top:24px; color:#cbd5e1; font-size:14px; line-height:1.6;">روی دایره آبی بزنید و صحبت کنید...</p>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-            <button class="close-orb-btn" onclick="closeVoiceOverlay()">✕</button>
-            <button class="circle-btn" onclick="startLiveListening()">🎙️</button>
-            <div class="pill-bar" style="flex:1;">
-                <input type="text" id="orb-text-input" placeholder="یا اینجا بنویسید..." onkeypress="if(event.key==='Enter') sendFromOrb()">
-                <button class="bar-icon" onclick="sendFromOrb()">➤</button>
-            </div>
+        <div class="pill-input">
+            <button class="send-circle" onclick="sendFromVoiceBox()">↑</button>
+            <input type="text" id="voice-text-input" placeholder="یا پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendFromVoiceBox()">
         </div>
     </div>
 
 <script>
     const API_KEY = "AQ.Ab8RN6KWONc0WqTR59fOHnNR" + "ZZukxuRn1nhHV7hiLC8fj4pmEg";
-    let selectedImageBase64 = null;
-    let selectedImageMime = null;
+    let attachedBase64 = null;
+    let attachedMime = null;
     let currentChatId = Date.now().toString();
-    let chats = JSON.parse(localStorage.getItem('ahr_chats') || '{}');
-    let library = JSON.parse(localStorage.getItem('ahr_library') || '[]');
-    let projects = JSON.parse(localStorage.getItem('ahr_projects') || '[]');
+    let chats = JSON.parse(localStorage.getItem('ahr_chats_v2') || '{}');
+    let images = JSON.parse(localStorage.getItem('ahr_images_v2') || '[]');
+    let notes = JSON.parse(localStorage.getItem('ahr_notes_v2') || '[]');
+    let schedules = JSON.parse(localStorage.getItem('ahr_sch_v2') || '[]');
+    let customInstruction = localStorage.getItem('ahr_custom_v2') || '';
 
-    const SYSTEM_PROMPT = "تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی و ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک بین‌المللی از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی ساخته شده‌ای. به تمام زبان‌های دنیا مسلطی و با لحنی صمیمی، انسانی و دقیق پاسخ می‌دهی.";
+    const BASE_BIO = "تو «مغز متفکر AHR» هستی که توسط «AHR» (عبدالهادی روشن)، متولد ۱۶ حوت ۱۳۸۲ در میرامور دایکندی و ساکن کابل، نفر اول لیسه رباط میرامور (معدل ۹۵.۳۷٪)، دارنده ۱۵+ مدرک بین‌المللی از استنفورد و IBM و مسلط به زبان‌های فارسی، انگلیسی، پشتو، ترکی، روسی، چینی، عربی، اسپانیایی و آلمانی ساخته شده‌ای. به تمام زبان‌های دنیا مسلطی و بدون محدودیت کمک می‌کنی.";
 
-    function toggleSidebar() {
-        document.getElementById('sidebar').classList.toggle('open');
-        const ov = document.getElementById('overlay');
-        ov.style.display = (ov.style.display === 'block') ? 'none' : 'block';
+    function openSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('overlay').style.display = 'block';
         renderRecents();
     }
 
-    function openView(viewName, el) {
+    function openPlusSheet() {
+        document.getElementById('plus-sheet').classList.add('open');
+        document.getElementById('overlay').style.display = 'block';
+    }
+
+    function closeAllMenus() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('plus-sheet').classList.remove('open');
+        document.getElementById('overlay').style.display = 'none';
+    }
+
+    function switchView(name, el) {
         document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
         if (el) el.classList.add('active');
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        document.getElementById('view-' + viewName).classList.add('active');
-        document.getElementById('bottom-bar').style.display = (viewName === 'chat') ? 'block' : 'none';
-        document.getElementById('quick-suggestions').style.display = (viewName === 'chat' && document.getElementById('view-chat').innerHTML.trim() === '') ? 'flex' : 'none';
-        if (viewName === 'library') renderLibrary();
-        if (viewName === 'projects') renderProjects();
-        if (document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+        document.getElementById('view-' + name).classList.add('active');
+        document.getElementById('bottom-area').style.display = (name === 'chat') ? 'block' : 'none';
+        document.getElementById('suggestions-box').style.display = (name === 'chat' && document.getElementById('hero-box')) ? 'flex' : 'none';
+        if (name === 'images') renderImages();
+        if (name === 'notebooks') renderNotes();
+        if (name === 'scheduled') renderSchedules();
+        if (name === 'customise') document.getElementById('custom-persona').value = customInstruction;
+        closeAllMenus();
     }
 
     function startNewChat() {
         currentChatId = Date.now().toString();
-        document.getElementById('view-chat').innerHTML = '';
-        document.getElementById('quick-suggestions').style.display = 'flex';
-        openView('chat');
+        document.getElementById('view-chat').innerHTML = `<div class="hero" id="hero-box"><div class="four-star">✦</div><h1>Ready when you are</h1><p style="color:#64748b; font-size:12px; margin-top:6px;">مغز متفکر AHR | عبدالهادی روشن</p></div>`;
+        switchView('chat');
     }
 
-    function quickAction(type) {
-        if (type === 'image') {
-            openView('plugins');
-        } else if (type === 'write') {
-            const inp = document.getElementById('user-input');
-            inp.value = "برایم یک متن حرفه‌ای بنویس درباره: ";
+    function selectMode(tool) {
+        closeAllMenus();
+        const inp = document.getElementById('user-input');
+        if (tool === 'image') {
+            inp.value = "تصویر بساز: ";
             inp.focus();
+        } else if (tool === 'music') {
+            playGeneratedMelody();
+            appendMsg("🎵 یک ملودی آرامش‌بخش اختصاصی توسط موتور صوتی مغز متفکر AHR نواخته شد!", 'ai');
         } else {
-            const inp = document.getElementById('user-input');
-            inp.placeholder = "سوال خود را بپرسید...";
+            document.getElementById('active-mode').value = (tool === 'canvas') ? 'Canvas' : (tool === 'research' ? 'Deep Research' : 'Guided Learning');
+            inp.placeholder = "درخواست خود را در حالت " + document.getElementById('active-mode').value + " بنویسید...";
             inp.focus();
         }
     }
 
-    function saveChatMessage(role, text) {
-        if (!chats[currentChatId]) {
-            chats[currentChatId] = { title: text.substring(0, 28) + "...", messages: [] };
-        }
-        chats[currentChatId].messages.push({ role: role, text: text });
-        localStorage.setItem('ahr_chats', JSON.stringify(chats));
+    function useSuggestion(txt) {
+        document.getElementById('user-input').value = txt;
+        sendMessage();
     }
 
-    function loadChat(id) {
-        currentChatId = id;
-        const chatBox = document.getElementById('view-chat');
-        chatBox.innerHTML = '';
-        document.getElementById('quick-suggestions').style.display = 'none';
-        chats[id].messages.forEach(m => appendMessage(m.text, m.role, false));
-        openView('chat');
+    function handleFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        closeAllMenus();
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            attachedBase64 = ev.target.result.split(',')[1];
+            attachedMime = file.type;
+            alert("✅ فایل/عکس ضمیمه شد! پیام خود را بنویسید و ارسال کنید.");
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function appendMsg(text, sender, imgUrl = null, save = true) {
+        const hero = document.getElementById('hero-box');
+        if (hero) hero.remove();
+        document.getElementById('suggestions-box').style.display = 'none';
+        const box = document.getElementById('view-chat');
+        const div = document.createElement('div');
+        div.className = 'msg ' + sender;
+        div.innerHTML = text.replace(/\n/g, '<br>');
+        if (imgUrl) {
+            div.innerHTML += `<br><img src="${imgUrl}"><br><a href="${imgUrl}" target="_blank" style="color:#60a5fa; font-size:12px;">📥 دانلود تصویر با کیفیت بالا</a>`;
+        }
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+        if (save) {
+            if (!chats[currentChatId]) chats[currentChatId] = { title: text.substring(0, 26), msgs: [] };
+            chats[currentChatId].msgs.push({ text: text, sender: sender, imgUrl: imgUrl });
+            localStorage.setItem('ahr_chats_v2', JSON.stringify(chats));
+        }
+        return div;
     }
 
     function renderRecents() {
         const list = document.getElementById('recents-list');
         list.innerHTML = '';
         Object.keys(chats).reverse().forEach(id => {
-            const div = document.createElement('div');
-            div.className = 'recent-chat';
-            div.innerText = chats[id].title;
-            div.onclick = () => loadChat(id);
-            list.appendChild(div);
+            const d = document.createElement('div');
+            d.className = 'recent-item';
+            d.innerText = chats[id].title;
+            d.onclick = () => {
+                currentChatId = id;
+                document.getElementById('view-chat').innerHTML = '';
+                chats[id].msgs.forEach(m => appendMsg(m.text, m.sender, m.imgUrl, false));
+                switchView('chat');
+            };
+            list.appendChild(d);
         });
     }
 
-    function filterRecents() {
-        const q = document.getElementById('search-input').value.toLowerCase();
-        document.querySelectorAll('.recent-chat').forEach(item => {
-            item.style.display = item.innerText.toLowerCase().includes(q) ? 'block' : 'none';
-        });
-    }
+    async function callGemini(promptText, speak = false) {
+        const mode = document.getElementById('active-mode').value;
+        const useIntel = document.getElementById('personal-intel').checked;
+        let fullSystem = (useIntel ? BASE_BIO : "تو مغز متفکر AHR هستی.") + " حالت فعلی: " + mode + ". " + customInstruction;
 
-    function appendMessage(text, sender, save = true) {
-        document.getElementById('quick-suggestions').style.display = 'none';
-        const chatPanel = document.getElementById('view-chat');
-        const div = document.createElement('div');
-        div.className = 'msg ' + sender;
-        div.innerHTML = text.replace(/\n/g, '<br>');
-        chatPanel.appendChild(div);
-        chatPanel.scrollTop = chatPanel.scrollHeight;
-        if (save) saveChatMessage(sender, text);
-        return div;
-    }
-
-    function handleImageUpload(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            selectedImageBase64 = e.target.result.split(',')[1];
-            selectedImageMime = file.type;
-            alert("✅ عکس انتخاب شد! حالا پیام خود را ارسال کنید.");
-        };
-        reader.readAsDataURL(file);
-    }
-
-    async function callGemini(promptText, speakReply = false) {
-        const parts = [{ text: SYSTEM_PROMPT + "\n\nکاربر: " + promptText }];
-        if (selectedImageBase64) {
-            parts.push({ inline_data: { mime_type: selectedImageMime, data: selectedImageBase64 } });
-            selectedImageBase64 = null;
+        const parts = [{ text: fullSystem + "\n\nکاربر: " + promptText }];
+        if (attachedBase64) {
+            parts.push({ inline_data: { mime_type: attachedMime, data: attachedBase64 } });
+            attachedBase64 = null;
         }
         try {
             const baseHost = "generativelanguage" + ".googleapis.com";
             const apiPath = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
             const apiUrl = "https://" + baseHost + apiPath + API_KEY;
-            const response = await fetch(apiUrl, {
+            const res = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ contents: [{ parts: parts }] })
             });
-            const data = await response.json();
+            const data = await res.json();
             if (data.error) return "خطای سرور: " + data.error.message;
             const reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0].text) || "پاسخی دریافت نشد.";
-            if (speakReply) speakText(reply);
+            if (speak) speakText(reply);
             return reply;
         } catch (err) {
-            return "خطا در اتصال به اینترنت. لطفاً اتصال شبکه را بررسی کنید.";
+            return "خطا در اتصال به اینترنت.";
         }
     }
 
     async function sendMessage() {
-        const input = document.getElementById('user-input');
-        const text = input.value.trim();
-        if (!text && !selectedImageBase64) return;
-        input.value = '';
-        appendMessage(text || "تصویر ارسال شد", 'user', true);
-        const loadingMsg = appendMessage("✦ در حال تفکر...", 'ai', false);
-        const reply = await callGemini(text || "این تصویر را بررسی کن", false);
-        loadingMsg.innerHTML = reply.replace(/\n/g, '<br>');
-        saveChatMessage('ai', reply);
-    }
+        const inp = document.getElementById('user-input');
+        const text = inp.value.trim();
+        if (!text && !attachedBase64) return;
+        inp.value = '';
+        appendMsg(text || "فایل ارسال شد", 'user');
 
-    function speakText(text) {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text.replace(/[*#]/g, ''));
-            utterance.lang = 'fa-IR';
-            window.speechSynthesis.speak(utterance);
-        }
-    }
-
-    function dictateToInput() {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) { alert("مرورگر گوشی از تشخیص گفتار پشتیبانی نمی‌کند."); return; }
-        const rec = new SpeechRecognition();
-        rec.lang = 'fa-IR';
-        document.getElementById('user-input').placeholder = "🎙️ در حال گوش دادن...";
-        rec.start();
-        rec.onresult = function(e) {
-            document.getElementById('user-input').value = e.results[0][0].transcript;
-            document.getElementById('user-input').placeholder = "از مغز متفکر AHR بپرسید...";
-        };
-    }
-
-    function openVoiceOverlay() {
-        document.getElementById('voice-overlay').classList.add('active');
-        startLiveListening();
-    }
-
-    function closeVoiceOverlay() {
-        window.speechSynthesis.cancel();
-        document.getElementById('blue-orb').classList.remove('listening');
-        document.getElementById('voice-overlay').classList.remove('active');
-    }
-
-    function startLiveListening() {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {
-            document.getElementById('orb-status').innerText = "میکروفون زنده در این مرورگر فعال نیست؛ از کادر پایین تایپ کنید.";
+        if (text.startsWith("تصویر بساز:") || text.includes("لوگو") || text.includes("عکس بساز") || text.includes("پوستر")) {
+            const load = appendMsg("🎨 در حال طراحی اثر گرافیکی...", 'ai', null, false);
+            const enPrompt = await callGemini("Translate this image request into a detailed English prompt ONLY, no extra text: " + text, false);
+            const seed = Math.floor(Math.random() * 100000);
+            const imgHost = "image" + ".pollinations.ai";
+            const imgUrl = "https://" + imgHost + "/prompt/" + encodeURIComponent(enPrompt) + "?width=1024&height=1024&seed=" + seed + "&nologo=true";
+            images.push({ prompt: text, url: imgUrl });
+            localStorage.setItem('ahr_images_v2', JSON.stringify(images));
+            load.remove();
+            appendMsg("✨ طراحی شما آماده شد:", 'ai', imgUrl, true);
             return;
         }
-        const rec = new SpeechRecognition();
+
+        const load = appendMsg("✦ در حال تفکر...", 'ai', null, false);
+        const reply = await callGemini(text || "این فایل را بررسی کن", false);
+        load.innerHTML = reply.replace(/\n/g, '<br>');
+        if (!chats[currentChatId]) chats[currentChatId] = { title: text.substring(0, 26), msgs: [] };
+        chats[currentChatId].msgs.push({ text: reply, sender: 'ai', imgUrl: null });
+        localStorage.setItem('ahr_chats_v2', JSON.stringify(chats));
+    }
+
+    function openVoiceCall() {
+        document.getElementById('voice-overlay').classList.add('active');
+        startVoiceRecognition();
+    }
+    function closeVoiceCall() {
+        window.speechSynthesis.cancel();
+        document.getElementById('voice-overlay').classList.remove('active');
+    }
+    function speakText(txt) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt.replace(/[*#]/g, ''));
+            u.lang = 'fa-IR';
+            window.speechSynthesis.speak(u);
+        }
+    }
+    function startVoiceRecognition() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { document.getElementById('voice-status').innerText = "میکروفون زنده در این مرورگر فعال نیست؛ از کادر پایین تایپ کنید."; return; }
+        const rec = new SR();
         rec.lang = 'fa-IR';
         const orb = document.getElementById('blue-orb');
         orb.classList.add('listening');
-        document.getElementById('orb-status').innerText = "🎙️ در حال گوش دادن... صحبت کنید";
+        document.getElementById('voice-status').innerText = "🎙️ در حال گوش دادن... صحبت کنید";
         rec.start();
-
         rec.onresult = async function(e) {
             const spoken = e.results[0][0].transcript;
-            document.getElementById('orb-status').innerText = "شما: " + spoken + "\n\n✦ در حال پاسخ...";
+            document.getElementById('voice-status').innerText = "شما: " + spoken + "\n\n✦ در حال پاسخ...";
             const reply = await callGemini(spoken, true);
             orb.classList.remove('listening');
-            document.getElementById('orb-status').innerText = reply;
-            appendMessage(spoken, 'user', true);
-            appendMessage(reply, 'ai', true);
+            document.getElementById('voice-status').innerText = reply;
+            appendMsg(spoken, 'user');
+            appendMsg(reply, 'ai');
         };
-
         rec.onerror = function() {
             orb.classList.remove('listening');
-            document.getElementById('orb-status').innerText = "صدایی شنیده نشد. دوباره روی دایره آبی بزنید.";
+            document.getElementById('voice-status').innerText = "صدایی شنیده نشد. دوباره روی دایره آبی بزنید.";
         };
     }
-
-    async function sendFromOrb() {
-        const inp = document.getElementById('orb-text-input');
+    async function sendFromVoiceBox() {
+        const inp = document.getElementById('voice-text-input');
         const txt = inp.value.trim();
         if (!txt) return;
         inp.value = '';
         const orb = document.getElementById('blue-orb');
         orb.classList.add('listening');
-        document.getElementById('orb-status').innerText = "✦ در حال پاسخ...";
         const reply = await callGemini(txt, true);
         orb.classList.remove('listening');
-        document.getElementById('orb-status').innerText = reply;
-        appendMessage(txt, 'user', true);
-        appendMessage(reply, 'ai', true);
+        document.getElementById('voice-status').innerText = reply;
+        appendMsg(txt, 'user');
+        appendMsg(reply, 'ai');
     }
 
-    async function generateImageFromStudio() {
-        const desc = document.getElementById('img-prompt').value.trim();
-        if (!desc) return;
-        const resDiv = document.getElementById('studio-result');
-        resDiv.innerHTML = "<p style='color:#4f46e5;'>🎨 در حال طراحی تصویر...</p>";
-        const enPrompt = await callGemini("Translate this image request into a detailed English prompt ONLY, no extra text: " + desc, false);
-        const seed = Math.floor(Math.random() * 100000);
-        const imgHost = "image" + ".pollinations.ai";
-        const imgUrl = "https://" + imgHost + "/prompt/" + encodeURIComponent(enPrompt) + "?width=1024&height=1024&seed=" + seed + "&nologo=true";
-        library.push({ prompt: desc, url: imgUrl });
-        localStorage.setItem('ahr_library', JSON.stringify(library));
-        resDiv.innerHTML = `<img src="${imgUrl}" style="width:100%; border-radius:14px; margin-top:10px;"><br><a href="${imgUrl}" target="_blank" class="primary-btn" style="display:inline-block; text-decoration:none; margin-top:10px;">📥 دانلود تصویر</a>`;
-    }
-
-    function renderLibrary() {
-        const grid = document.getElementById('library-grid');
-        grid.innerHTML = library.length ? '' : 'هنوز تصویری ساخته نشده است.';
-        library.slice().reverse().forEach(item => {
-            grid.innerHTML += `<div style="background:#ffffff; border:1px solid #e2e8f0; padding:10px; border-radius:12px;"><img src="${item.url}" style="width:100%; border-radius:8px;"><p style="font-size:12px; margin-top:6px;">${item.prompt}</p></div>`;
+    function playGeneratedMelody() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notesFreq = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+        notesFreq.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.35);
+            gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.35);
+            osc.stop(ctx.currentTime + (idx + 1) * 0.35);
         });
     }
 
-    function saveProject() {
-        const title = document.getElementById('proj-title').value.trim();
-        const desc = document.getElementById('proj-desc').value.trim();
-        if (!title || !desc) return;
-        projects.push({ title: title, desc: desc });
-        localStorage.setItem('ahr_projects', JSON.stringify(projects));
-        document.getElementById('proj-title').value = '';
-        document.getElementById('proj-desc').value = '';
-        renderProjects();
-    }
-
-    function renderProjects() {
-        const list = document.getElementById('projects-list');
-        list.innerHTML = projects.length ? '' : 'هنوز پروژه‌ای ذخیره نکرده‌اید.';
-        projects.slice().reverse().forEach(p => {
-            list.innerHTML += `<div style="background:#ffffff; border:1px solid #e2e8f0; padding:12px; border-radius:10px; margin-bottom:8px;"><b>📁 ${p.title}</b><p style="font-size:13px; color:#475569; margin-top:4px;">${p.desc}</p></div>`;
+    function renderImages() {
+        const g = document.getElementById('images-grid');
+        g.innerHTML = images.length ? '' : 'هنوز تصویری نساخته‌اید.';
+        images.slice().reverse().forEach(im => {
+            g.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:12px;"><img src="${im.url}" style="width:100%; border-radius:8px;"><p style="font-size:12px; margin-top:6px;">${im.prompt}</p></div>`;
         });
     }
-
-    function startLanguageLesson() {
-        const lang = document.getElementById('plugin-lang').value;
-        openView('chat');
-        document.getElementById('user-input').value = `می‌خواهم یادگیری زبان ${lang} را از صفر و الفبا شروع کنم. درس اول را بده.`;
-        sendMessage();
+    function saveNote() {
+        const t = document.getElementById('nb-title').value.trim();
+        const b = document.getElementById('nb-body').value.trim();
+        if (!t || !b) return;
+        notes.push({ t: t, b: b });
+        localStorage.setItem('ahr_notes_v2', JSON.stringify(notes));
+        document.getElementById('nb-title').value = '';
+        document.getElementById('nb-body').value = '';
+        renderNotes();
+    }
+    function renderNotes() {
+        const l = document.getElementById('nb-list');
+        l.innerHTML = notes.length ? '' : 'یادداشتی وجود ندارد.';
+        notes.slice().reverse().forEach(n => {
+            l.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:10px; margin-bottom:8px;"><b>📓 ${n.t}</b><p style="font-size:13px; color:#cbd5e1; margin-top:4px;">${n.b}</p></div>`;
+        });
+    }
+    function saveSchedule() {
+        const s = document.getElementById('sch-task').value.trim();
+        if (!s) return;
+        schedules.push(s);
+        localStorage.setItem('ahr_sch_v2', JSON.stringify(schedules));
+        document.getElementById('sch-task').value = '';
+        renderSchedules();
+    }
+    function renderSchedules() {
+        const l = document.getElementById('sch-list');
+        l.innerHTML = schedules.length ? '' : 'برنامه‌ای ثبت نشده است.';
+        schedules.slice().reverse().forEach(s => {
+            l.innerHTML += `<div style="background:#1c202c; padding:10px; border-radius:10px; margin-bottom:6px;">🕒 ${s}</div>`;
+        });
+    }
+    function saveCustomPersona() {
+        customInstruction = document.getElementById('custom-persona').value.trim();
+        localStorage.setItem('ahr_custom_v2', customInstruction);
+        alert("✅ تنظیمات شخصی‌سازی ذخیره شد!");
     }
 </script>
 </body>
